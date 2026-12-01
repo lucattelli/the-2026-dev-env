@@ -369,6 +369,7 @@ link "$repo/nvim" "$HOME/.config/nvim"
 link "$repo/tmux" "$HOME/.config/tmux"
 link "$repo/mise" "$HOME/.config/mise"
 link "$repo/alacritty" "$HOME/.config/alacritty"
+link "$repo/brl-stocks" "$HOME/.config/brl-stocks"
 # Alacritty's per-machine file (imported by alacritty.toml): font size from
 # the profile, 8 by default (sized for the 15.6" 1080p screens).
 want="# Written by devenv-setup from hosts/$host.sh (TERMINAL_FONT_SIZE).

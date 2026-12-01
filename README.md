@@ -16,6 +16,7 @@ bin/         helper scripts, added to PATH by the bash snippet
 hosts/       per-machine hardware profiles used by devenv-setup
 lxqt/        LXQt settings (panel, shortcuts, power), linked as ~/.config/lxqt
 starship/    prompt config
+brl-stocks/  watchlist for brl-stocks, linked as ~/.config/brl-stocks
 x11/         XCompose (' + c = ç), linked as ~/.XCompose
 ```
 

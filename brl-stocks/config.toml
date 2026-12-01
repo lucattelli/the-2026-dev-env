@@ -1,0 +1,13 @@
+# brl-stocks watchlist. Linked as ~/.config/brl-stocks by devenv-setup.
+# The view reloads this file within 5 seconds of a save.
+
+refresh_seconds = 60                    # minimum 10
+summary = ["IBOV", "SP500", "USDBRL"]   # [] hides the summary line
+
+[[group]]
+name = "Brasil"
+tickers = ["PETR4", "VALE3", "ITUB4"]   # B3 tickers need no suffix
+
+[[group]]
+name = "US"
+tickers = ["AAPL", "MSFT"]
