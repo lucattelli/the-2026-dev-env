@@ -15,4 +15,4 @@ tickers = ["UBER"]
 [[group]]
 name = "Tech"
 tickers = ["AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "AVGO", "TSLA",
-           "AMD", "NFLX", "ORCL", "CRM", "ADBE", "PLTR"]
+           "AMD", "NFLX", "ORCL", "CRM", "ADBE", "PLTR", "ANT"]
