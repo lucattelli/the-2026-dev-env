@@ -37,6 +37,14 @@ if has uv; then
     uv tool upgrade --all
 fi
 
+# Claude Code plugins from the brl marketplace (also auto-updated in the
+# background during sessions; this makes it happen now).
+if has claude && claude plugin marketplace list 2>/dev/null | grep -q brl; then
+    step "Claude Code plugins (brl)"
+    claude plugin marketplace update brl
+    claude plugin update brl@brl
+fi
+
 if has rustup; then
     step "Rust"
     rustup update

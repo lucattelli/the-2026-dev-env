@@ -890,8 +890,10 @@ in order, and stops at the first error:
 3. Flatpak
 4. mise itself and its tools, within their pinned ranges
 5. uv itself and uv tools (`llm`)
-6. Rust (`rustup update`)
-7. tldr pages
+6. Claude Code plugins from the `brl` marketplace (they also auto-update
+   in the background during sessions)
+7. Rust (`rustup update`)
+8. tldr pages
 
 It asks for the sudo password once, keeps the APT and Flatpak
 confirmations so you can review what changes, and skips tools that aren't
