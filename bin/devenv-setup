@@ -388,12 +388,14 @@ link "$repo/claude/statusline.sh" "$HOME/.claude/statusline.sh"
 # - statusLine: the repo's status line.
 # - brl (github.com/lucattelli/brl, private): the software factory, a
 #   plugin marketplace. Fetched over SSH with this machine's key, so it
-#   works once devenv-keys has run; Claude Code installs and updates it.
+#   works once devenv-keys has run; Claude Code installs it, and with
+#   autoUpdate (off by default for non-Anthropic marketplaces) refreshes it
+#   in the background during sessions. devenv-update also updates it.
 cs="$HOME/.claude/settings.json"
 [ -f "$cs" ] || echo '{}' > "$cs"
 new_cs="$(jq --arg cmd "bash $HOME/.claude/statusline.sh" '
     .statusLine = {type: "command", command: $cmd} |
-    .extraKnownMarketplaces.brl = {source: {source: "git", url: "git@github.com:lucattelli/brl.git"}} |
+    .extraKnownMarketplaces.brl = {source: {source: "git", url: "git@github.com:lucattelli/brl.git"}, autoUpdate: true} |
     .enabledPlugins["brl@brl"] = true' "$cs")"
 [ "$new_cs" = "$(jq . "$cs")" ] || printf '%s\n' "$new_cs" > "$cs"
 # ' + c = ç with the us-intl keyboard (applies from the next login).
