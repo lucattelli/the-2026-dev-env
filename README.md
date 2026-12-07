@@ -8,7 +8,7 @@ plus the steps to set up a development machine from a fresh Debian 13
 nvim/        Neovim 0.12+ config (native vim.pack, LSP via Mason)
 tmux/        tmux config, no plugin manager
 alacritty/   terminal config
-mise/        global tool versions (Neovim, Node, Go, CLI tools, Codex)
+mise/        global tool versions (Neovim, Node, Go, Java, CLI tools, Codex, Quint)
 zsh/         shell config sourced from ~/.zshrc (Debian and macOS)
 claude/      global CLAUDE.md, status line and sandbox image for Claude Code
              (plus the brl plugin marketplace, set in ~/.claude/settings.json)
@@ -423,6 +423,9 @@ Also installed by `mise install`:
 - **lazydocker**: terminal dashboard for containers, logs and resources.
 - **dust**: disk usage as a tree sorted by size, e.g. `dust -d 2 ~` or
   `sudo dust /var/lib/docker` to see what models and images take up.
+- **Java (OpenJDK)** and **Quint**: Quint is a specification language
+  in the TLA+ family (`quint run`, `quint verify`), used by the brl software
+  factory; Java is there for its model checker.
 - **glow**: renders Markdown in the terminal; `glow -p README.md` pages
   long files.
 
