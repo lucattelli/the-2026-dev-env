@@ -1,6 +1,6 @@
 # dotfiles
 
-Minimal configs for Neovim, tmux, Alacritty, mise, bash and Claude Code,
+Minimal configs for Neovim, tmux, Alacritty, mise, zsh and Claude Code,
 plus the steps to set up a development machine from a fresh Debian 13
 (trixie) install.
 
@@ -9,10 +9,10 @@ nvim/        Neovim 0.12+ config (native vim.pack, LSP via Mason)
 tmux/        tmux config, no plugin manager
 alacritty/   terminal config
 mise/        global tool versions (Neovim, Node, Go, CLI tools, Codex)
-bash/        shell snippet sourced from ~/.bashrc
+zsh/         shell config sourced from ~/.zshrc (Debian and macOS)
 claude/      global CLAUDE.md, status line and sandbox image for Claude Code
              (plus the brl plugin marketplace, set in ~/.claude/settings.json)
-bin/         helper scripts, added to PATH by the bash snippet
+bin/         helper scripts, added to PATH by the zsh config
 hosts/       per-machine hardware profiles used by devenv-setup
 lxqt/        LXQt settings (panel, shortcuts, power), linked as ~/.config/lxqt
 starship/    prompt config
@@ -241,7 +241,8 @@ sudo apt install fwupd unattended-upgrades
 
 ```sh
 sudo apt install build-essential git curl wget pkg-config libssl-dev \
-  ripgrep fd-find fzf bat tmux jq htop xclip unzip
+  ripgrep fd-find fzf bat tmux jq htop xclip unzip \
+  zsh zsh-autosuggestions zsh-syntax-highlighting
 ```
 
 ## 2. Git and GitHub
@@ -340,14 +341,24 @@ ln -s ~/the-2026-dev-env/mise ~/.config/mise
 ln -s ~/the-2026-dev-env/alacritty ~/.config/alacritty
 ```
 
-Load the bash snippet:
+zsh is the interactive shell (scripts stay in bash). Load the repo's zsh
+config, clone Oh My Zsh for its git aliases (only the git plugin is loaded,
+not Oh My Zsh itself), and make zsh the login shell (log out and back in
+afterwards):
 
 ```sh
-echo '[ -f ~/the-2026-dev-env/bash/bashrc ] && . ~/the-2026-dev-env/bash/bashrc' >> ~/.bashrc
+echo '[ -f ~/the-2026-dev-env/zsh/zshrc ] && . ~/the-2026-dev-env/zsh/zshrc' >> ~/.zshrc
+git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh ~/.local/share/ohmyzsh
+sudo chsh -s /usr/bin/zsh "$USER"
 ```
 
-The snippet sets `EDITOR` to Neovim, keeps 100k lines of history, puts the
-repo's `bin/` (and opencode, if installed) on `PATH`, activates mise, starts
+The config sets `EDITOR` to Neovim, keeps 100k lines of history shared
+between terminals, sets up completion with an arrow-key menu, loads the
+git aliases (`gst`, `gco`, `gp`, `gl`...), suggestions as you type (right
+arrow accepts) and syntax highlighting. It puts `~/.local/bin`,
+`~/.cargo/bin` (zsh doesn't read `~/.profile`, where those are usually
+added) and the repo's `bin/` (and opencode, if installed) on `PATH`,
+activates mise, starts
 the starship prompt and zoxide, aliases `fd` and `bat`
 to their Debian names (`fdfind`, `batcat`) and adds the power profile
 aliases from step 7. It also loads the fzf key bindings, using `fd` as the
@@ -358,8 +369,8 @@ file source so they respect `.gitignore`:
 - `Alt+C`: `cd` into a directory
 
 Typing `fzf` on its own just opens the finder; the key bindings are what the
-snippet adds. Every part is guarded, so the same file works on machines
-where a tool is missing.
+config adds. Every part is guarded, so the same file works on machines
+where a tool is missing, and on macOS.
 
 Open a new shell and install the pinned tools:
 
@@ -469,7 +480,7 @@ jq --arg cmd "bash $HOME/.claude/statusline.sh" \
 ```
 
 Check with `/memory` inside a session. Claude Code runs commands in a
-non-interactive shell that doesn't load `~/.bashrc`, so the bash snippet's
+non-interactive shell that doesn't load the full shell config, so the zsh config's
 aliases are not available there; `CLAUDE.md` covers that.
 
 Workflow: run `claude` in a tmux pane next to Neovim (`prefix |` opens it in
@@ -763,7 +774,7 @@ sudo apt install power-profiles-daemon
 powerprofilesctl list
 ```
 
-The bash snippet adds the `perf`, `bal` and `eco` aliases.
+The zsh config adds the `perf`, `bal` and `eco` aliases.
 
 ### Hibernation
 
@@ -897,8 +908,9 @@ in order, and stops at the first error:
 5. uv itself and uv tools (`llm`)
 6. Claude Code plugins from the `brl` marketplace (they also auto-update
    in the background during sessions)
-7. Rust (`rustup update`)
-8. tldr pages
+7. zsh git aliases (`git pull` of the Oh My Zsh clone)
+8. Rust (`rustup update`)
+9. tldr pages
 
 It asks for the sudo password once, keeps the APT and Flatpak
 confirmations so you can review what changes, and skips tools that aren't

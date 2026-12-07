@@ -133,7 +133,9 @@ declare -A targets=(
 for l in "${!targets[@]}"; do
     check "${l/#$HOME/\~} -> repo" '[ "$(readlink "$l")" = "$repo/${targets[$l]}" ]'
 done
-check "~/.bashrc sources the repo bashrc" 'grep -qF "$repo/bash/bashrc" ~/.bashrc'
+check "~/.zshrc sources the repo zshrc" 'grep -qF "$repo/zsh/zshrc" ~/.zshrc'
+check "default shell is zsh" '[ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ]'
+check "git aliases (Oh My Zsh git plugin) cloned" '[ -f ~/.local/share/ohmyzsh/plugins/git/git.plugin.zsh ]'
 check "alacritty font size ${TERMINAL_FONT_SIZE:-8}" 'grep -qx "size = ${TERMINAL_FONT_SIZE:-8}" ~/.config/alacritty-host.toml'
 if [ -n "${SCREEN_DPI:-}" ]; then
     check "screen DPI $SCREEN_DPI in ~/.Xresources" 'grep -qx "Xft.dpi: $SCREEN_DPI" ~/.Xresources'

@@ -1,6 +1,6 @@
 # Environment
 
-- Debian 13 (trixie), LXQt on X11, bash.
+- Debian 13 (trixie), LXQt on X11, zsh (scripts in bash).
 - Runtimes are managed by mise (per-project `mise.toml`). Never install
   language runtimes with apt.
 - Python: always use uv (`uv add`, `uv run`). Never `pip install` globally.
