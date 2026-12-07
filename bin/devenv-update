@@ -6,6 +6,30 @@ set -e
 step() { printf '\n==> %s\n' "$1"; }
 has() { command -v "$1" >/dev/null 2>&1; }
 
+# Update this repo first. If that brings new commits, start over with the
+# new devenv-update, so the run always uses the latest steps.
+# DEVENV_UPDATE_FROM is set on the restarted run (to the commit before the
+# pull), so it doesn't pull again and can say at the end what changed.
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+if [ -z "${DEVENV_UPDATE_FROM:-}" ]; then
+    step "the-2026-dev-env repo"
+    if ! git -C "$repo" fetch --quiet; then
+        echo "    fetch failed (offline?); going on with the current version"
+    elif ! git -C "$repo" rev-parse --quiet --verify '@{u}' >/dev/null; then
+        echo "    branch has no upstream; going on with the current version"
+    elif [ "$(git -C "$repo" rev-parse HEAD)" = "$(git -C "$repo" rev-parse '@{u}')" ]; then
+        echo "    up to date"
+    else
+        before="$(git -C "$repo" rev-parse HEAD)"
+        if git -C "$repo" merge --ff-only --quiet '@{u}'; then
+            git -C "$repo" log --oneline "$before..HEAD"
+            echo "    updated; restarting devenv-update with the new version"
+            DEVENV_UPDATE_FROM="$before" exec "$repo/bin/devenv-update" "$@"
+        fi
+        echo "    can't fast-forward (local changes or commits); going on with the current version"
+    fi
+fi
+
 sudo -v
 
 if has timeshift; then
@@ -57,3 +81,10 @@ fi
 
 step "Done. Neovim plugins (:lua vim.pack.update()), Mason (:Mason, U)"
 echo "    and container images are updated separately."
+
+if [ -n "${DEVENV_UPDATE_FROM:-}" ]; then
+    echo
+    echo "The repo was updated at the start of this run. If the new commits"
+    echo "touch the setup (packages, configs, host profiles), apply them with:"
+    echo "    devenv-setup"
+fi
