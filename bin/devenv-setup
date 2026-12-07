@@ -194,6 +194,20 @@ EOT
     then sudo systemctl restart zramswap; note "zram: 50% of RAM, zstd"; fi
 fi
 
+if [ "${ALWAYS_ON:-no}" = yes ]; then
+    step "Always on: lid closed on AC power keeps running"
+    # Covers the time before login; in the LXQt session its lid watcher
+    # decides (Power Management -> Lid -> "Nothing" on AC).
+    sudo install -d /etc/systemd/logind.conf.d
+    if write_root /etc/systemd/logind.conf.d/lid.conf << 'EOT'
+[Login]
+HandleLidSwitchExternalPower=ignore
+EOT
+    then sudo systemctl kill -s HUP systemd-logind; note "logind: lid ignored on AC power"; fi
+    # User services (e.g. an agent) start at boot without a login.
+    loginctl show-user "$USER" -p Linger | grep -q =yes || sudo loginctl enable-linger "$USER"
+fi
+
 if [ "$GPU" != none ]; then
     step "NVIDIA driver ($GPU)"
     if [ "$GPU" = nvidia-repo ]; then

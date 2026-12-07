@@ -55,6 +55,11 @@ case " $EXTRA_PACKAGES " in *" broadcom-sta-dkms "*)
 esac
 manual "network connected" 'nmcli -t -f STATE general | grep -q "^connected"'
 [ "$ZRAM" = yes ] && check "zram swap active" 'swapon --show | grep -q zram'
+if [ "${ALWAYS_ON:-no}" = yes ]; then
+    check "lid ignored on AC power (logind)" 'busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitchExternalPower | grep -q ignore'
+    check "user services start at boot (linger)" 'loginctl show-user "$USER" -p Linger | grep -q =yes'
+    manual "LXQt lid action on AC is Nothing" 'grep -qx "lidClosedAcAction=-1" ~/.config/lxqt/lxqt-powermanagement.conf'
+fi
 check "user in sudo group" 'id -nG | grep -qw sudo'
 check "locale en_US with pt_BR formats" 'locale | grep -q "LANG=en_US.UTF-8" && locale | grep -q "LC_TIME=pt_BR.UTF-8"'
 kb_model="${KEYBOARD_MODEL:-pc105}" kb_layout="${KEYBOARD_LAYOUT:-us}" kb_variant="${KEYBOARD_VARIANT-intl}"
