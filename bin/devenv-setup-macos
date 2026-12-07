@@ -98,7 +98,7 @@ step "Apps"
 # cask:App. An app that's already in /Applications (installed by hand) is
 # left alone.
 casks="firefox:Firefox bitwarden:Bitwarden orbstack:OrbStack libreoffice:LibreOffice
-    thunderbird:Thunderbird font-jetbrains-mono:"
+    thunderbird:Thunderbird"
 [ "$DROPBOX" = yes ] && casks="$casks dropbox:Dropbox"
 [ "$LOCAL_AI" = yes ] && casks="$casks ollama-app:Ollama"
 for ca in $casks; do
@@ -110,6 +110,15 @@ for ca in $casks; do
     fi
     brew install --cask "$c"
 done
+# The font, unless it's already installed some other way (by hand, in
+# ~/Library/Fonts, or system-wide): the cask refuses to overwrite it.
+if ! brew list --cask font-jetbrains-mono >/dev/null 2>&1; then
+    if ls "$HOME"/Library/Fonts/JetBrainsMono* /Library/Fonts/JetBrainsMono* >/dev/null 2>&1; then
+        note "JetBrains Mono: already installed (not by Homebrew)"
+    else
+        brew install --cask font-jetbrains-mono
+    fi
+fi
 # Alacritty: Homebrew disabled its cask (the app isn't signed by Apple), so
 # it comes from the project's GitHub release. Downloaded with curl, so it
 # has no quarantine flag and opens without Gatekeeper's warning.
