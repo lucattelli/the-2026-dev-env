@@ -113,7 +113,8 @@ done
 # The font, unless it's already installed some other way (by hand, in
 # ~/Library/Fonts, or system-wide): the cask refuses to overwrite it.
 if ! brew list --cask font-jetbrains-mono >/dev/null 2>&1; then
-    if ls "$HOME"/Library/Fonts/JetBrainsMono* /Library/Fonts/JetBrainsMono* >/dev/null 2>&1; then
+    if compgen -G "$HOME/Library/Fonts/JetBrainsMono*" >/dev/null ||
+        compgen -G "/Library/Fonts/JetBrainsMono*" >/dev/null; then
         note "JetBrains Mono: already installed (not by Homebrew)"
     else
         brew install --cask font-jetbrains-mono
