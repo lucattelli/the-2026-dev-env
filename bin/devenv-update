@@ -69,6 +69,11 @@ if has claude && claude plugin marketplace list 2>/dev/null | grep -q brl; then
     claude plugin update brl@brl
 fi
 
+if [ -d "$HOME/.local/share/ohmyzsh/.git" ]; then
+    step "zsh git aliases (Oh My Zsh git plugin)"
+    git -C "$HOME/.local/share/ohmyzsh" pull --ff-only --quiet
+fi
+
 if has rustup; then
     step "Rust"
     rustup update
