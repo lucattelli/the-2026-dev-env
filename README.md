@@ -214,7 +214,7 @@ on every machine.
 | --- | --- | --- | --- | --- |
 | `l5i` | Lenovo Legion 5 (RTX 2060) | stable | Debian 550 | discrete mode, local AI |
 | `insp` | Dell Inspiron 7580 (MX150) | stable | Debian 550 | hybrid, `prime-run` |
-| `mba` | MacBook Air 11" 2014 (4 GB) | stable | none | Broadcom Wi-Fi, zram, Docker on demand, `intel_iommu=off` |
+| `mba` | MacBook Air 11" 2014 (4 GB) | stable | none | Broadcom Wi-Fi, zram, Docker on demand, `intel_iommu=off`, always on (lid closed on AC) |
 | `t1g` | ThinkPad T1g (RTX 5070) | backports | NVIDIA repo (590+) | hybrid, local AI, sound firmware from sof-bin, 175% scale |
 | `xps` | Dell XPS 13 2026 (Ultra 7 355) | backports | none | Mesa and firmware from backports, sound firmware from sof-bin, ABNT2, 150% scale, Panel Replay off (screen glitches), speaker tuning alias, text-mode first boot |
 | `mba5` | MacBook Air M5 | macOS | Apple (Metal) | see [macOS](#macos-macbook-air-m5) |
@@ -906,6 +906,15 @@ disable the LXQt lid watcher and add a drop-in in
 `/etc/systemd/logind.conf.d/`. Reload it with
 `sudo systemctl kill -s HUP systemd-logind`, never with a restart, which
 ends the graphical session.
+
+Machines with `ALWAYS_ON=yes` in their profile (`mba`) keep running with
+the lid closed while on AC power, to serve as an always-on host.
+`devenv-setup` adds `/etc/systemd/logind.conf.d/lid.conf`
+(`HandleLidSwitchExternalPower=ignore`, which covers the time before login)
+and enables linger, so user services start at boot without a login. In the
+LXQt session, set Power Management → Lid → action on AC power to *Nothing*
+(and keep *Suspend* on battery), and make sure idle suspend is off on AC.
+On battery the lid still suspends.
 
 ## 8. Everyday apps
 

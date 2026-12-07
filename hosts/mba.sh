@@ -8,6 +8,9 @@ HYBRID_GPU=no
 LOCAL_AI=no
 DOCKER_ON_DEMAND=yes
 ZRAM=yes
+# Runs 24/7 plugged in with the lid closed (e.g. as an agent host): logind
+# ignores the lid on AC power and user services start at boot (linger).
+ALWAYS_ON=yes
 EXTRA_PACKAGES="broadcom-sta-dkms"
 # Without this the SSD isn't detected (also needed at the installer's boot
 # menu: press e and add it after the "---").
