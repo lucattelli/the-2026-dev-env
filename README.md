@@ -119,6 +119,59 @@ expected state, and moves existing configs aside (`*.bak-<date>`) instead of
 deleting them. The sections after the machine table document what it does,
 step by step.
 
+## macOS (MacBook Air M5)
+
+The Mac runs macOS, set up to match the Linux machines as closely as macOS
+allows. `devenv-setup` runs `bin/devenv-setup-macos` there, `devenv-check`
+runs `bin/devenv-check-macos`, and `devenv-update` and `devenv-keys` work
+as they are. The profile is `hosts/mba5.sh` (`OS=macos`).
+
+From scratch, in Terminal:
+
+```sh
+xcode-select --install        # Command Line Tools (git); wait for it
+git clone https://github.com/lucattelli/the-2026-dev-env ~/the-2026-dev-env
+~/the-2026-dev-env/bin/devenv-setup mba5
+```
+
+The first run sets the host name (`scutil` `HostName` and `LocalHostName`)
+to `mba5`; later runs need no argument.
+
+What is the same as on Linux: zsh with the repo's `zsh/zshrc`, mise and
+every tool in `mise/config.toml`, uv, rustup, Neovim, tmux, Alacritty, the
+Claude Code settings and the brl plugin, Codex, opencode, `llm`, git
+signing with SSH, keys from Bitwarden.
+
+What differs, and why:
+
+- Packages come from Homebrew (formulae and casks) instead of APT and
+  Flatpak. The GNU `coreutils`, `sed`, `grep` and `find` are installed and
+  put first on `PATH` by the zsh config, so commands behave as on Linux.
+- Alacritty comes from its GitHub release: Homebrew disabled its cask (the
+  app isn't signed by Apple). Update it by deleting
+  `/Applications/Alacritty.app` and running `devenv-setup`. Its per-machine
+  file also makes the Option keys act as Alt (fzf's `Alt+C`).
+- Docker is OrbStack (a Linux VM). Containers get no GPU, so local AI runs
+  natively on the GPU (Metal): the Ollama app (port 11434) and
+  `llama-server` for llama.vim (port 8012), kept running by a launchd agent
+  (`~/Library/LaunchAgents/dev.the-2026-dev-env.llama-fim.plist`, log in
+  `~/Library/Logs/llama-fim.log`).
+- Snapshots: Time Machine instead of Timeshift. `devenv-update` takes a local
+  snapshot (`tmutil localsnapshot`) before updating; the backup disk is set
+  by hand.
+- ssh also keeps the key passphrase in the Keychain (`UseKeychain yes`).
+- No LXQt: shortcuts, the main menu, brightness, DPI and the keyboard layout
+  are macOS's own.
+- Making Firefox the default browser needs a confirmation in macOS, so it is
+  a manual step (Firefox > Settings > General > Make Default).
+
+What it replaces is moved to `~/.devenv-old/<date>/`, never deleted:
+oh-my-zsh and its `~/.zshrc`, Neovim installed by hand in `~/.neovim`, Node
+unpacked into `~/.local` (with its global npm packages), the old Claude Code
+status line script. Homebrew's `go` and `openjdk` are uninstalled (mise has
+them). Apps already in `/Applications` that were installed by hand (e.g.
+Dropbox, Ollama) are left as they are.
+
 ## Locale and keyboard
 
 Set by `devenv-setup` on every machine:
@@ -164,6 +217,7 @@ on every machine.
 | `mba` | MacBook Air 11" 2014 (4 GB) | stable | none | Broadcom Wi-Fi, zram, Docker on demand, `intel_iommu=off` |
 | `t1g` | ThinkPad T1g (RTX 5070) | backports | NVIDIA repo (590+) | hybrid, local AI, sound firmware from sof-bin, 175% scale |
 | `xps` | Dell XPS 13 2026 (Ultra 7 355) | backports | none | Mesa and firmware from backports, sound firmware from sof-bin, ABNT2, 150% scale, Panel Replay off (screen glitches), speaker tuning alias, text-mode first boot |
+| `mba5` | MacBook Air M5 | macOS | Apple (Metal) | see [macOS](#macos-macbook-air-m5) |
 
 Why two kernel tracks: older machines are fully supported by Debian's 6.12
 kernel and gain nothing from a newer one (on the MacBook, newer kernels tend
@@ -903,9 +957,10 @@ in order, and stops at the first error:
    can't fast-forward because of local changes, it says so and goes on
    with the current version). When it pulled, the end of the run reminds
    you to run `devenv-setup` to apply the new commits.
-1. Timeshift snapshot
+1. Timeshift snapshot (macOS: Time Machine local snapshot)
 2. APT (Debian plus the Docker and NVIDIA repos), then `autoremove` for
    old kernels and leftover dependencies
+   (macOS: Homebrew `update`, `upgrade`, `cleanup`)
 3. Flatpak
 4. mise itself and its tools, within their pinned ranges
 5. uv itself and uv tools (`llm`)
