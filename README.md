@@ -884,6 +884,11 @@ mise use -g npm:@bitwarden/cli
 `bin/devenv-update` updates everything that can be updated from the shell,
 in order, and stops at the first error:
 
+0. This repo: `git fetch`, and if there are new commits, a fast-forward
+   pull and a restart of `devenv-update` with the new version (if the pull
+   can't fast-forward because of local changes, it says so and goes on
+   with the current version). When it pulled, the end of the run reminds
+   you to run `devenv-setup` to apply the new commits.
 1. Timeshift snapshot
 2. APT (Debian plus the Docker and NVIDIA repos), then `autoremove` for
    old kernels and leftover dependencies
