@@ -7,6 +7,14 @@ _repo="${${(%):-%x}:A:h:h}"
 typeset -U path
 path=("$_repo/bin" "$HOME/.local/bin" "$HOME/.cargo/bin" $path)
 [ -d "$HOME/.opencode/bin" ] && path=("$HOME/.opencode/bin" $path)
+# macOS: the GNU coreutils, sed, grep and find from Homebrew come first, so
+# commands behave as on Linux.
+if [ -n "${HOMEBREW_PREFIX:-}" ]; then
+    for _g in coreutils gnu-sed grep findutils; do
+        [ -d "$HOMEBREW_PREFIX/opt/$_g/libexec/gnubin" ] &&
+            path=("$HOMEBREW_PREFIX/opt/$_g/libexec/gnubin" $path)
+    done
+fi
 
 export EDITOR=nvim VISUAL=nvim
 
@@ -77,4 +85,4 @@ for _d in /usr/share /opt/homebrew/share; do
     [ -f "$_d/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] &&
         source "$_d/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 done
-unset _d _fd _omz
+unset _d _fd _omz _g

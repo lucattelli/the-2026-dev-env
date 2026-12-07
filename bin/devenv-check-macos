@@ -1,0 +1,99 @@
+#!/bin/bash
+# devenv-check for macOS (devenv-check runs this on a Mac). Read-only.
+#   ok      done
+#   FAIL    should be done by devenv-setup; re-run it or look into it
+#   todo    a manual step that isn't done yet
+# Written for macOS's bash 3.2. No pipefail: 'cmd | grep -q' would fail when
+# grep exits early (SIGPIPE).
+set -u
+
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+host="${1:-$(scutil --get HostName 2>/dev/null || hostname -s)}"
+profile="$repo/hosts/$host.sh"
+[ -f "$profile" ] || { echo "No profile for '$host' in $repo/hosts/"; exit 1; }
+LOCAL_AI=no DROPBOX=yes TERMINAL_FONT_SIZE=13
+. "$profile"
+
+# Same PATH a new shell gets, so this works from any terminal.
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/share/mise/shims:$HOME/.opencode/bin:$HOME/.orbstack/bin:$repo/bin:$PATH"
+
+fails=0 todos=0
+ok()   { echo "ok      $1"; }
+check() {
+    if eval "$2" >/dev/null 2>&1; then ok "$1"; else echo "FAIL    $1"; fails=$((fails + 1)); fi
+}
+manual() {
+    if eval "$2" >/dev/null 2>&1; then ok "$1"; else echo "todo    $1"; todos=$((todos + 1)); fi
+}
+section() { echo; echo "== $1"; }
+
+echo "Checking '$host' (macOS $(sw_vers -productVersion)): local_ai=$LOCAL_AI"
+
+section "System"
+check "host name $host" '[ "$(scutil --get HostName)" = "$host" ]'
+check "Command Line Tools" 'xcode-select -p'
+check "Homebrew" 'command -v brew'
+for f in git jq ripgrep fd fzf bat tmux htop coreutils gnu-sed grep findutils zsh-autosuggestions zsh-syntax-highlighting; do
+    check "brew $f" 'brew list --formula "$f"'
+done
+manual "Time Machine has a backup disk" 'tmutil destinationinfo'
+
+section "Apps"
+for a in Alacritty Firefox Bitwarden OrbStack LibreOffice Thunderbird; do
+    check "$a" '[ -d "/Applications/$a.app" ]'
+done
+check "JetBrains Mono font" 'brew list --cask font-jetbrains-mono || ls ~/Library/Fonts/JetBrainsMono*'
+manual "Firefox is the default browser" 'plutil -convert json -o - ~/Library/Preferences/com.apple.LaunchServices/com.apple.launchservices.secure.plist | jq -e "any(.LSHandlers[]; .LSHandlerURLScheme == \"https\" and .LSHandlerRoleAll == \"org.mozilla.firefox\")"'
+manual "docker answers (OrbStack)" 'docker info'
+if [ "$DROPBOX" = yes ]; then
+    check "Dropbox" '[ -d /Applications/Dropbox.app ]'
+    manual "Dropbox signed in" '[ -d ~/Dropbox ] || [ -d ~/Library/CloudStorage/Dropbox ]'
+fi
+
+section "Tools"
+for c in rg fd fzf bat tmux jq mise uv rustup cargo rust-analyzer nvim starship zoxide \
+         gh delta lazygit lazydocker dust glow go java node quint tldr hyperfine bw codex \
+         claude opencode devenv-update devenv-keys; do
+    check "$c" 'command -v "$c"'
+done
+check "mise tools all installed" '! mise ls --missing 2>/dev/null | grep -q .'
+check "no hand-installed Neovim or Node left" '[ ! -e ~/.neovim ] && [ ! -e ~/.local/bin/node ]'
+
+section "Dotfiles"
+for pair in .config/nvim:nvim .config/tmux:tmux .config/mise:mise .config/alacritty:alacritty \
+            .claude/CLAUDE.md:claude/CLAUDE.md .codex/AGENTS.md:claude/CLAUDE.md \
+            .claude/statusline.sh:claude/statusline.sh; do
+    l="$HOME/${pair%%:*}" t="${pair#*:}"
+    check "~/${pair%%:*} -> repo" '[ "$(readlink "$l")" = "$repo/$t" ]'
+done
+check "~/.zshrc sources the repo zshrc" 'grep -qF "$repo/zsh/zshrc" ~/.zshrc'
+check "no oh-my-zsh" '[ ! -e ~/.oh-my-zsh ] && ! grep -q oh-my-zsh ~/.zshrc'
+check "default shell is zsh" '[ "$(dscl . -read ~ UserShell | awk "{print \$2}")" = /bin/zsh ]'
+check "git aliases (Oh My Zsh git plugin) cloned" '[ -f ~/.local/share/ohmyzsh/plugins/git/git.plugin.zsh ]'
+check "alacritty font size $TERMINAL_FONT_SIZE, Option as Alt" 'grep -qx "size = $TERMINAL_FONT_SIZE" ~/.config/alacritty-host.toml && grep -q option_as_alt ~/.config/alacritty-host.toml'
+
+section "Git and keys"
+check "git name and email" 'git config --global user.name && git config --global user.email'
+check "git signs commits with SSH" '[ "$(git config --global gpg.format)" = ssh ] && [ "$(git config --global commit.gpgsign)" = true ]'
+manual "SSH key restored (devenv-keys)" '[ -f ~/.ssh/id_ed25519 ] && [ -f ~/.ssh/id_ed25519.pub ]'
+check "ssh uses the agent and Keychain" 'grep -qi "^AddKeysToAgent yes" ~/.ssh/config && grep -qi "^UseKeychain yes" ~/.ssh/config'
+manual "GitHub accepts the SSH key" 'ssh -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -T git@github.com 2>&1 | grep -q "successfully authenticated"'
+manual "repo remote uses SSH" 'git -C "$repo" remote get-url origin | grep -q "^git@github.com:"'
+manual "gh logged in" 'gh auth status'
+manual "Claude Code logged in" '[ -f ~/.claude/.credentials.json ] || security find-generic-password -s "Claude Code-credentials"'
+check "Claude Code: brl plugin enabled, auto-update on" 'jq -e ".extraKnownMarketplaces.brl.autoUpdate == true and .enabledPlugins[\"brl@brl\"]" ~/.claude/settings.json'
+manual "Codex logged in" '[ -f ~/.codex/auth.json ]'
+manual "nvim plugins installed" '[ -n "$(find ~/.local/share/nvim/site/pack -mindepth 3 -maxdepth 3 2>/dev/null)" ]'
+
+if [ "$LOCAL_AI" = yes ]; then
+    section "Local AI"
+    check "Ollama app" '[ -d /Applications/Ollama.app ]'
+    manual "Ollama answers (port 11434)" 'curl -fs http://127.0.0.1:11434/api/tags'
+    check "llama-fim launchd agent loaded" 'launchctl print "gui/$(id -u)/dev.the-2026-dev-env.llama-fim"'
+    manual "llama-fim answers (port 8012; the first start downloads the model)" 'curl -fs http://127.0.0.1:8012/health'
+    check "llm" 'command -v llm'
+fi
+
+echo
+echo "$fails failed, $todos manual steps to do."
+[ "$fails" -eq 0 ]

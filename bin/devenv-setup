@@ -9,6 +9,8 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+# On a Mac, the macOS setup (same usage).
+[ "$(uname)" = Darwin ] && exec "$repo/bin/devenv-setup-macos" "$@"
 host="${1:-$(hostname)}"
 profile="$repo/hosts/$host.sh"
 

@@ -1,0 +1,358 @@
+#!/bin/bash
+# Set up this dev environment on macOS (Apple Silicon). devenv-setup runs
+# this on a Mac, so the command is the same on every machine.
+#
+# Same rules as on Debian: safe to re-run, settings from hosts/<host>.sh,
+# configs linked from the repo. What it replaces (oh-my-zsh, hand-installed
+# Neovim and Node, Homebrew's Go and OpenJDK) is moved to ~/.devenv-old,
+# never deleted.
+#
+# Written for the bash that ships with macOS (3.2): no associative arrays,
+# and empty arrays are expanded with ${a[@]+"${a[@]}"}.
+#
+# Usage: devenv-setup [host]   (the first time, e.g. devenv-setup mba5;
+#                               then it defaults to this Mac's HostName)
+set -euo pipefail
+
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+host="${1:-$(scutil --get HostName 2>/dev/null || true)}"
+profile="$repo/hosts/$host.sh"
+
+step() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
+note() { printf '    %s\n' "$1"; }
+has() { command -v "$1" >/dev/null 2>&1; }
+todo=()
+later() { todo+=("$1"); }
+stamp="$(date +%Y%m%d%H%M%S)"
+old="$HOME/.devenv-old/$stamp"
+# Move something this setup replaces out of the way (kept in ~/.devenv-old).
+retire() {
+    local p
+    for p in "$@"; do
+        [ -e "$p" ] || [ -L "$p" ] || continue
+        mkdir -p "$old"
+        mv "$p" "$old/"
+        note "moved to ${old/#$HOME/\~}: ${p/#$HOME/\~}"
+    done
+}
+# Symlink $2 -> $1, moving anything else at $2 aside first.
+link() {
+    local src="$1" dst="$2"
+    [ -e "$src" ] || return 0
+    if [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$(readlink -f "$src")" ]; then
+        return 0
+    fi
+    mkdir -p "$(dirname "$dst")"
+    if [ -e "$dst" ] || [ -L "$dst" ]; then
+        local bak="$dst.bak-$stamp"
+        mv "$dst" "$bak"
+        note "moved aside: $bak"
+    fi
+    ln -s "$src" "$dst"
+    note "linked: $dst"
+}
+
+if [ ! -f "$profile" ] || ! grep -qx 'OS=macos' "$profile"; then
+    echo "No macOS profile for '${host:-this Mac}'. Profiles:"
+    grep -lx 'OS=macos' "$repo"/hosts/*.sh | sed 's|.*/||; s|\.sh$||; s|^|  devenv-setup |'
+    exit 1
+fi
+LOCAL_AI=no DROPBOX=yes TERMINAL_FONT_SIZE=13
+. "$profile"
+[ "$(uname -m)" = arm64 ] || { echo "Apple Silicon only (Homebrew in /opt/homebrew)."; exit 1; }
+
+step "Command Line Tools and sudo"
+if ! xcode-select -p >/dev/null 2>&1; then
+    xcode-select --install || true
+    echo "Finish the Command Line Tools install in the window that opened, then run devenv-setup $host again."
+    exit 1
+fi
+sudo -v
+
+step "Host name: $host"
+# HostName is what 'hostname' prints (devenv-keys looks up <host>-github);
+# the Finder name (ComputerName) is left as it is.
+for k in HostName LocalHostName; do
+    if [ "$(scutil --get "$k" 2>/dev/null || true)" != "$host" ]; then
+        sudo scutil --set "$k" "$host"
+        note "$k set to $host"
+    fi
+done
+
+step "Homebrew"
+if [ ! -x /opt/homebrew/bin/brew ]; then
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$(/opt/homebrew/bin/brew shellenv bash)"
+# The same CLI tools as the Debian base packages, plus the GNU versions of
+# coreutils, sed, grep and find (the zsh config puts them first on PATH, so
+# commands behave as on Linux).
+formulae="git jq ripgrep fd fzf bat tmux htop wget coreutils gnu-sed grep findutils
+    zsh-autosuggestions zsh-syntax-highlighting"
+[ "$LOCAL_AI" = yes ] && formulae="$formulae llama.cpp"
+missing=""
+for f in $formulae; do brew list --formula "$f" >/dev/null 2>&1 || missing="$missing $f"; done
+[ -z "$missing" ] || brew install $missing
+
+step "Apps"
+# cask:App. An app that's already in /Applications (installed by hand) is
+# left alone.
+casks="firefox:Firefox bitwarden:Bitwarden orbstack:OrbStack libreoffice:LibreOffice
+    thunderbird:Thunderbird font-jetbrains-mono:"
+[ "$DROPBOX" = yes ] && casks="$casks dropbox:Dropbox"
+[ "$LOCAL_AI" = yes ] && casks="$casks ollama-app:Ollama"
+for ca in $casks; do
+    c="${ca%%:*}" app="${ca#*:}"
+    brew list --cask "$c" >/dev/null 2>&1 && continue
+    if [ -n "$app" ] && [ -d "/Applications/$app.app" ]; then
+        note "$app: already in /Applications (installed by hand, not by Homebrew)"
+        continue
+    fi
+    brew install --cask "$c"
+done
+# Alacritty: Homebrew disabled its cask (the app isn't signed by Apple), so
+# it comes from the project's GitHub release. Downloaded with curl, so it
+# has no quarantine flag and opens without Gatekeeper's warning.
+if [ ! -d /Applications/Alacritty.app ]; then
+    url="$(curl -fsSL https://api.github.com/repos/alacritty/alacritty/releases/latest |
+        jq -r '.assets[] | select(.name | endswith(".dmg")) | .browser_download_url' | head -1)"
+    tmp="$(mktemp -d)"
+    curl -fsSL -o "$tmp/alacritty.dmg" "$url"
+    hdiutil attach -nobrowse -quiet -mountpoint "$tmp/mnt" "$tmp/alacritty.dmg"
+    cp -R "$tmp/mnt/Alacritty.app" /Applications/
+    hdiutil detach -quiet "$tmp/mnt"
+    rm -rf "$tmp"
+    xattr -cr /Applications/Alacritty.app
+    note "Alacritty installed from ${url##*/}"
+fi
+
+step "Shell: zsh"
+# The old ~/.zshrc loaded oh-my-zsh; the repo's zsh/zshrc replaces both
+# (the git aliases still come from Oh My Zsh's git plugin, on its own).
+if grep -q 'oh-my-zsh' "$HOME/.zshrc" 2>/dev/null; then
+    retire "$HOME/.zshrc"
+fi
+retire "$HOME/.oh-my-zsh"
+line="[ -f \"$repo/zsh/zshrc\" ] && . \"$repo/zsh/zshrc\""
+grep -qF "$repo/zsh/zshrc" "$HOME/.zshrc" 2>/dev/null || {
+    printf '%s\n' "$line" >> "$HOME/.zshrc"
+    note "added the zsh snippet to ~/.zshrc"
+    zsh_changed=yes
+}
+omz="$HOME/.local/share/ohmyzsh"
+[ -d "$omz/.git" ] || git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh "$omz"
+if [ "$(dscl . -read "$HOME" UserShell | awk '{print $2}')" != /bin/zsh ]; then
+    chsh -s /bin/zsh
+fi
+
+step "Toolchains: mise, uv, rustup"
+[ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh
+[ -x "$HOME/.local/bin/uv" ] || curl -LsSf https://astral.sh/uv/install.sh | sh
+if [ ! -x "$HOME/.cargo/bin/rustup" ]; then
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+fi
+"$HOME/.cargo/bin/rustup" component add rust-analyzer
+
+step "Dotfiles"
+link "$repo/nvim" "$HOME/.config/nvim"
+link "$repo/tmux" "$HOME/.config/tmux"
+link "$repo/mise" "$HOME/.config/mise"
+link "$repo/alacritty" "$HOME/.config/alacritty"
+link "$repo/brl-stocks" "$HOME/.config/brl-stocks"
+# Alacritty's per-machine file (imported by alacritty.toml). On macOS the
+# Option keys also act as Alt, for fzf's Alt+C and the shell's Alt shortcuts.
+want="# Written by devenv-setup from hosts/$host.sh (TERMINAL_FONT_SIZE).
+[font]
+size = $TERMINAL_FONT_SIZE
+
+[window]
+option_as_alt = \"Both\""
+if [ "$(cat "$HOME/.config/alacritty-host.toml" 2>/dev/null)" != "$want" ]; then
+    printf '%s\n' "$want" > "$HOME/.config/alacritty-host.toml"
+    note "alacritty: font size $TERMINAL_FONT_SIZE, Option as Alt"
+fi
+link "$repo/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+link "$repo/claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"
+link "$repo/claude/statusline.sh" "$HOME/.claude/statusline.sh"
+# Same keys as on Debian (see devenv-setup): the repo's status line and the
+# brl marketplace over SSH, auto-updated.
+cs="$HOME/.claude/settings.json"
+[ -f "$cs" ] || echo '{}' > "$cs"
+new_cs="$(jq --arg cmd "bash $HOME/.claude/statusline.sh" '
+    .statusLine = {type: "command", command: $cmd} |
+    .extraKnownMarketplaces.brl = {source: {source: "git", url: "git@github.com:lucattelli/brl.git"}, autoUpdate: true} |
+    .enabledPlugins["brl@brl"] = true' "$cs")"
+[ "$new_cs" = "$(jq . "$cs")" ] || printf '%s\n' "$new_cs" > "$cs"
+retire "$HOME/.claude/statusline-command.sh"
+
+step "Tools pinned in mise/config.toml"
+"$HOME/.local/bin/mise" install node
+"$HOME/.local/bin/mise" exec node -- "$HOME/.local/bin/mise" install
+# Now that mise has them: the copies installed some other way.
+retire "$HOME/.neovim"
+if [ -e "$HOME/.local/bin/node" ]; then
+    # A Node tarball unpacked into ~/.local (with the npm global packages).
+    retire "$HOME/.local/bin/node" "$HOME/.local/bin/npm" "$HOME/.local/bin/npx" \
+        "$HOME/.local/bin/corepack" "$HOME/.local/lib/node_modules" \
+        "$HOME/.local/include/node" "$HOME/.local/share/doc/node" \
+        "$HOME/.local/share/man/man1/node.1" "$HOME/.local/share/systemtap"
+fi
+for f in go openjdk; do
+    if brew list --formula "$f" >/dev/null 2>&1; then
+        if brew uninstall "$f"; then
+            note "Homebrew $f removed (mise has it)"
+        else
+            note "Homebrew $f not removed (something depends on it)"
+        fi
+    fi
+done
+retire "$HOME/.config/browser-harness"
+
+step "Git"
+mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+# The passphrase goes to the agent and the macOS Keychain: asked once.
+for opt in "AddKeysToAgent yes" "UseKeychain yes"; do
+    if ! grep -qi "^${opt% *}" "$HOME/.ssh/config" 2>/dev/null; then
+        { echo "$opt"; cat "$HOME/.ssh/config" 2>/dev/null || true; } > "$HOME/.ssh/config.new"
+        mv "$HOME/.ssh/config.new" "$HOME/.ssh/config"
+        chmod 600 "$HOME/.ssh/config"
+        note "ssh: $opt in ~/.ssh/config"
+    fi
+done
+if [ -z "$(git config --global user.name || true)" ]; then
+    read -rp "    git user.name: " name
+    git config --global user.name "$name"
+fi
+if [ -z "$(git config --global user.email || true)" ]; then
+    read -rp "    git user.email: " email
+    git config --global user.email "$email"
+fi
+git config --global init.defaultBranch main
+git config --global gpg.format ssh
+git config --global user.signingkey "$HOME/.ssh/id_ed25519.pub"
+git config --global commit.gpgsign true
+git config --global core.pager delta
+git config --global interactive.diffFilter "delta --color-only"
+git config --global delta.navigate true
+git config --global merge.conflictStyle zdiff3
+
+step "Coding agents"
+has claude || [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash
+[ -x "$HOME/.opencode/bin/opencode" ] || curl -fsSL https://opencode.ai/install | bash
+
+if [ "$LOCAL_AI" = yes ]; then
+    step "Local AI (Ollama app, llama.cpp completion server, llm)"
+    "$HOME/.local/bin/uv" tool install llm --with llm-ollama
+    # The Neovim completion server (llama.vim, port 8012), as on Debian, but
+    # native (Metal) and run by launchd: starts at login, restarts if it dies.
+    label=dev.the-2026-dev-env.llama-fim
+    plist="$HOME/Library/LaunchAgents/$label.plist"
+    want="$(cat <<EOT
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>$label</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/llama-server</string>
+        <string>--fim-qwen-1.5b-default</string>
+        <string>--host</string><string>127.0.0.1</string>
+    </array>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><true/>
+    <key>StandardOutPath</key><string>$HOME/Library/Logs/llama-fim.log</string>
+    <key>StandardErrorPath</key><string>$HOME/Library/Logs/llama-fim.log</string>
+</dict>
+</plist>
+EOT
+)"
+    if [ "$(cat "$plist" 2>/dev/null)" != "$want" ]; then
+        mkdir -p "$HOME/Library/LaunchAgents"
+        launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+        printf '%s\n' "$want" > "$plist"
+        note "llama-fim: launchd agent written"
+    fi
+    launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1 ||
+        launchctl bootstrap "gui/$(id -u)" "$plist"
+    if curl -fs http://127.0.0.1:11434/api/tags >/dev/null; then
+        [ -n "$(ollama list 2>/dev/null | tail -n +2)" ] ||
+            later "Pull a chat model: ollama pull qwen2.5-coder:7b; then: llm models default qwen2.5-coder:7b"
+    else
+        later "Open Ollama (in Applications) once; it then starts at every login. Then run devenv-setup again."
+    fi
+fi
+
+step "SSH keys and GitHub"
+mise_exec() { "$HOME/.local/bin/mise" exec -- "$@"; }
+ask() { local a; read -rp "    $1 [Y/n] " a; [[ -z "$a" || "$a" =~ ^[Yy] ]]; }
+if [ ! -f "$HOME/.ssh/id_ed25519" ]; then
+    if ask "Restore this machine's SSH keys from Bitwarden now?"; then
+        mise_exec "$repo/bin/devenv-keys" || note "devenv-keys failed; run it again later"
+    fi
+fi
+origin="$(git -C "$repo" remote get-url origin)"
+if [ -f "$HOME/.ssh/id_ed25519" ] && [[ "$origin" == https://github.com/* ]]; then
+    git -C "$repo" remote set-url origin git@github.com:lucattelli/the-2026-dev-env.git
+    note "repo remote switched to SSH"
+fi
+if [ -f "$HOME/.ssh/id_rsa_tildeclub" ] && ! grep -qi '^Host tilde\.club' "$HOME/.ssh/config" 2>/dev/null; then
+    cat >> "$HOME/.ssh/config" << 'EOT'
+
+Host tilde.club
+    User lucattelli
+    IdentityFile ~/.ssh/id_rsa_tildeclub
+EOT
+    chmod 600 "$HOME/.ssh/config"
+    note "ssh: tilde.club uses ~/.ssh/id_rsa_tildeclub"
+fi
+if ! mise_exec gh auth status >/dev/null 2>&1; then
+    if ask "Log in to the GitHub CLI now (opens the browser)?"; then
+        mise_exec gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --web ||
+            note "gh login failed; run 'gh auth login' later"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
+# What's left
+# ---------------------------------------------------------------------------
+pending=()
+[ -n "${old:-}" ] && [ -d "$old" ] &&
+    pending+=("Replaced files are in ${old/#$HOME/\~}; delete it once everything works.")
+[ "${zsh_changed:-}" = yes ] &&
+    pending+=("Open a new terminal (Alacritty) so the new zsh config loads.")
+https_handler="$(plutil -convert json -o - "$HOME/Library/Preferences/com.apple.LaunchServices/com.apple.launchservices.secure.plist" 2>/dev/null |
+    jq -r '.LSHandlers[]? | select(.LSHandlerURLScheme == "https") | .LSHandlerRoleAll' 2>/dev/null || true)"
+[ "$https_handler" = org.mozilla.firefox ] ||
+    pending+=("Make Firefox the default browser: Firefox > Settings > General > Make Default (macOS asks to confirm).")
+tmutil destinationinfo >/dev/null 2>&1 ||
+    pending+=("Time Machine: System Settings > General > Time Machine, add a backup disk.")
+[ -S "$HOME/.orbstack/run/docker.sock" ] ||
+    pending+=("Open OrbStack once (in Applications): it installs the docker command and starts at login.")
+pending+=(${todo[@]+"${todo[@]}"})
+[ -f "$HOME/.ssh/id_ed25519" ] ||
+    pending+=("Restore SSH keys: devenv-keys (logs in to Bitwarden), then run devenv-setup again.")
+mise_exec gh auth status >/dev/null 2>&1 || pending+=("Log in to the GitHub CLI: gh auth login")
+# Claude Code keeps its login in the Keychain on macOS.
+[ -f "$HOME/.claude/.credentials.json" ] ||
+    security find-generic-password -s "Claude Code-credentials" >/dev/null 2>&1 ||
+    pending+=("Log in to Claude Code: claude")
+[ -f "$HOME/.codex/auth.json" ] || pending+=("Log in to Codex: codex")
+if [ "$DROPBOX" = yes ] && [ ! -d "$HOME/Dropbox" ] && [ ! -d "$HOME/Library/CloudStorage/Dropbox" ]; then
+    pending+=("Dropbox: open it from Applications and sign in.")
+fi
+[ -n "$(find "$HOME/.local/share/nvim/site/pack" -mindepth 3 -maxdepth 3 2>/dev/null)" ] ||
+    pending+=("Open nvim once to install plugins and language servers.")
+
+if [ "${#pending[@]}" -eq 0 ]; then
+    step "Done. Nothing left to do by hand."
+    note "devenv-check shows the full state."
+else
+    step "Done. Still to do by hand:"
+    pending+=("Check everything: devenv-check (in a new terminal).")
+    i=1
+    for t in "${pending[@]}"; do
+        printf '  %d. %s\n' "$i" "$t"
+        i=$((i + 1))
+    done
+fi

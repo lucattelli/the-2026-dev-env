@@ -35,14 +35,27 @@ sudo -v
 if has timeshift; then
     step "Timeshift snapshot"
     sudo timeshift --create --comments "before devenv-update"
+elif has tmutil; then
+    # macOS: a local APFS snapshot (Time Machine keeps it for 24 hours).
+    step "Time Machine local snapshot"
+    tmutil localsnapshot
 fi
 
-step "APT (Debian, Docker, NVIDIA toolkit)"
-sudo apt update
-sudo apt full-upgrade
-# Old kernels and leftover dependencies. Debian always keeps the running
-# kernel and the newest ones, so a fallback stays in GRUB.
-sudo apt autoremove --purge
+if has apt-get; then
+    step "APT (Debian, Docker, NVIDIA toolkit)"
+    sudo apt update
+    sudo apt full-upgrade
+    # Old kernels and leftover dependencies. Debian always keeps the running
+    # kernel and the newest ones, so a fallback stays in GRUB.
+    sudo apt autoremove --purge
+fi
+
+if has brew; then
+    step "Homebrew"
+    brew update
+    brew upgrade
+    brew cleanup
+fi
 
 if has flatpak; then
     step "Flatpak"

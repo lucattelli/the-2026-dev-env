@@ -10,6 +10,7 @@
 set -u
 
 repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+[ "$(uname)" = Darwin ] && exec "$repo/bin/devenv-check-macos" "$@"
 host="${1:-$(hostname)}"
 profile="$repo/hosts/$host.sh"
 [ -f "$profile" ] || { echo "No profile for '$host' in $repo/hosts/"; exit 1; }
