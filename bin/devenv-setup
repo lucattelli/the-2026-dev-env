@@ -519,6 +519,17 @@ if [ "${HERMES:-no}" = yes ]; then
         sudo -iu hermes env XDG_RUNTIME_DIR="/run/user/$(id -u hermes)" bash -c \
             'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive --skip-browser --skip-computer-use --install-gateway-service'
     fi
+    # Scripts for its cron jobs (hermes/scripts/ in this repo). Copied, since
+    # hermes can't read this user's home. Re-run devenv-setup after changing them.
+    if sudo test -d /home/hermes/.hermes; then
+        sudo install -d -o hermes -g hermes -m 0700 /home/hermes/.hermes/scripts
+        for f in "$repo"/hermes/scripts/*; do
+            dst="/home/hermes/.hermes/scripts/$(basename "$f")"
+            sudo cmp -s "$f" "$dst" && continue
+            sudo install -o hermes -g hermes -m 0644 "$f" "$dst"
+            note "hermes script: $(basename "$f")"
+        done
+    fi
     pgrep -u hermes -f 'gateway run' >/dev/null ||
         later "Hermes: in a terminal run 'sudo -iu hermes', then 'hermes setup' (Nous Portal, a model, decline shared metrics), 'hermes setup gateway' (Telegram, only your user ID) and 'hermes gateway start'."
 fi
