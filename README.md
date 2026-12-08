@@ -214,7 +214,7 @@ on every machine.
 | --- | --- | --- | --- | --- |
 | `l5i` | Lenovo Legion 5 (RTX 2060) | stable | Debian 550 | discrete mode, local AI |
 | `insp` | Dell Inspiron 7580 (MX150) | stable | Debian 550 | hybrid, `prime-run` |
-| `mba` | MacBook Air 11" 2014 (4 GB) | stable | none | Broadcom Wi-Fi, zram, Docker on demand, `intel_iommu=off`, always on (lid closed on AC) |
+| `mba` | MacBook Air 11" 2014 (4 GB) | stable | none | Broadcom Wi-Fi, zram, Docker on demand, `intel_iommu=off`, always on (lid closed on AC), Hermes Agent |
 | `t1g` | ThinkPad T1g (RTX 5070) | backports | NVIDIA repo (590+) | hybrid, local AI, sound firmware from sof-bin, 175% scale |
 | `xps` | Dell XPS 13 2026 (Ultra 7 355) | backports | none | Mesa and firmware from backports, sound firmware from sof-bin, ABNT2, 150% scale, Panel Replay off (screen glitches), speaker tuning alias, text-mode first boot |
 | `mba5` | MacBook Air M5 | macOS | Apple (Metal) | see [macOS](#macos-macbook-air-m5) |
@@ -608,6 +608,37 @@ Notes on Zen:
 
 Credentials for both live outside the repo (`~/.codex/`,
 `~/.local/share/opencode/`).
+
+### Hermes Agent (`mba`)
+
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) runs on the
+`mba` as an always-on assistant reached over Telegram (`HERMES=yes`, with
+`ALWAYS_ON=yes` so it keeps running with the lid closed). `devenv-setup`:
+
+- creates a `hermes` user without sudo and with a private home, so an agent
+  that takes commands from a chat can't see your home, SSH keys or `gh`
+  login;
+- enables linger for it, so its gateway (a systemd user service) starts at
+  boot without a login;
+- runs the official installer as `hermes`, without the browser (Chromium is
+  too heavy for 4 GB) and computer use (no screen with the lid closed).
+  Everything lands in `~hermes/.hermes`, with its own uv, Python and Node,
+  outside mise.
+
+The rest is interactive, once:
+
+```sh
+sudo -iu hermes
+hermes setup            # Nous Portal (sign in; ChatGPT plan sharing), a model; decline shared metrics
+hermes setup gateway    # Telegram: bot token from @BotFather, only your user ID (@userinfobot)
+hermes gateway start
+```
+
+Update it with `sudo -iu hermes`, then `hermes update` (`devenv-update`
+doesn't). Logs: `journalctl --user -u hermes-gateway` as `hermes`. Bot
+token and sessions live in `~hermes/.hermes`, outside the repo. The Wi-Fi
+connection must be available to all users (the default) so the gateway has
+network before anyone logs in.
 
 ## 5. Docker
 
