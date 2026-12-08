@@ -75,11 +75,17 @@ if has uv; then
 fi
 
 # Claude Code plugins from the brl marketplace (also auto-updated in the
-# background during sessions; this makes it happen now).
+# background during sessions; this makes it happen now). Enabling it in
+# settings.json (devenv-setup) loads it but doesn't register it as
+# installed, and 'plugin update' fails on an unregistered plugin.
 if has claude && claude plugin marketplace list 2>/dev/null | grep -q brl; then
     step "Claude Code plugins (brl)"
     claude plugin marketplace update brl
-    claude plugin update brl@brl
+    if claude plugin list 2>/dev/null | grep -q 'brl@brl'; then
+        claude plugin update brl@brl
+    else
+        claude plugin install brl@brl
+    fi
 fi
 
 if [ -d "$HOME/.local/share/ohmyzsh/.git" ]; then
