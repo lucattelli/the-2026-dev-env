@@ -6,7 +6,8 @@ hands their text to the agent as context. No LLM, no secrets. When nothing
 is new it tells Hermes not to wake the agent.
 
 State: $HERMES_HOME/newsletters/seen.json. The first run for a newsletter
-only takes its latest issue and marks the rest as seen.
+takes its FIRST_RUN latest issues and marks the rest as seen; delete the
+file to start over.
 """
 import html.parser
 import json
@@ -19,6 +20,7 @@ import urllib.request
 UA = "Mozilla/5.0 (X11; Linux x86_64) newsletter-digest"
 MAX_CHARS = 20000  # per issue
 MAX_NEW = 5  # per newsletter per run
+FIRST_RUN = 3  # issues taken the first time a newsletter is seen
 
 here = pathlib.Path(__file__).resolve().parent
 home = pathlib.Path(os.environ.get("HERMES_HOME") or pathlib.Path.home() / ".hermes")
@@ -120,8 +122,8 @@ def main():
         urls = beehiiv(site)
         if not urls:
             sys.exit("no issues found for %s at %s/archive" % (name, site))
-        if name not in seen:  # first run: only the latest issue
-            seen[name] = urls[1:]
+        if name not in seen:  # first run: only the latest few issues
+            seen[name] = urls[FIRST_RUN:]
         fresh = [u for u in urls if u not in seen[name]][:MAX_NEW]
         for url in reversed(fresh):  # oldest first
             new.append(dict(issue(url), newsletter=name))
