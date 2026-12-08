@@ -1,30 +1,25 @@
-#!/usr/bin/env python3
-"""Pre-run script for the Hermes newsletter digest (a cron job).
+"""Shared code for the newsletter digest pre-run scripts of Hermes cron jobs.
 
-Reads newsletters.conf next to this file, finds issues not seen before and
-hands their text to the agent as context. No LLM, no secrets. When nothing
-is new it tells Hermes not to wake the agent.
+Each newsletter has its own script (newsletter-<name>.py) and its own cron
+job, so each one arrives as its own Telegram message. A script calls run():
+it finds the newsletter's latest issue and, if it wasn't seen before, hands
+its text to the agent as context. No LLM, no secrets. When there is nothing
+new it tells Hermes not to wake the agent.
 
-State: $HERMES_HOME/newsletters/seen.json. The first run for a newsletter
-takes its FIRST_RUN latest issues and marks the rest as seen; delete the
-file to start over.
+State: $HERMES_HOME/newsletters/<name>.json, the issue URLs already seen.
+Delete it to get the latest issue again.
 """
 import html.parser
 import json
 import os
 import pathlib
 import re
-import sys
 import urllib.request
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) newsletter-digest"
-MAX_CHARS = 20000  # per issue
-MAX_NEW = 5  # per newsletter per run
-FIRST_RUN = 3  # issues taken the first time a newsletter is seen
+MAX_CHARS = 20000  # issue text handed to the agent
 
-here = pathlib.Path(__file__).resolve().parent
 home = pathlib.Path(os.environ.get("HERMES_HOME") or pathlib.Path.home() / ".hermes")
-state_file = home / "newsletters" / "seen.json"
 
 
 def fetch(url):
@@ -96,46 +91,37 @@ def beehiiv(site):
     return urls
 
 
-def issue(url):
-    page = fetch(url)
-    p = Text()
-    p.feed(page)
-    return {
-        "url": url,
+def run(name, kind, site):
+    """Hand the latest issue of one newsletter to the agent, if it's new."""
+    if kind != "beehiiv":
+        raise SystemExit("unknown newsletter type %r for %s" % (kind, name))
+    urls = beehiiv(site)
+    if not urls:
+        raise SystemExit("no issues found for %s at %s/archive" % (name, site))
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    state = home / "newsletters" / (slug + ".json")
+    seen = json.loads(state.read_text()) if state.exists() else []
+    latest = urls[0]
+    if latest in seen:
+        print(json.dumps({"wakeAgent": False}))
+        return
+    page = fetch(latest)
+    body = Text()
+    body.feed(page)
+    issue = {
+        "newsletter": name,
+        "url": latest,
         "title": meta(page, "og:title"),
         "subtitle": meta(page, "og:description"),
         "published": meta(page, "article:published_time")[:10],
-        "text": p.text()[:MAX_CHARS],
+        "text": body.text()[:MAX_CHARS],
     }
-
-
-def main():
-    seen = json.loads(state_file.read_text()) if state_file.exists() else {}
-    new = []
-    for line in (here / "newsletters.conf").read_text().splitlines():
-        line = line.split("#", 1)[0].strip()
-        if not line:
-            continue
-        name, kind, site = line.split()
-        if kind != "beehiiv":
-            sys.exit("unknown newsletter type %r for %s" % (kind, name))
-        urls = beehiiv(site)
-        if not urls:
-            sys.exit("no issues found for %s at %s/archive" % (name, site))
-        if name not in seen:  # first run: only the latest few issues
-            seen[name] = urls[FIRST_RUN:]
-        fresh = [u for u in urls if u not in seen[name]][:MAX_NEW]
-        for url in reversed(fresh):  # oldest first
-            new.append(dict(issue(url), newsletter=name))
-        seen[name] = (fresh + seen[name])[:500]
-    state_file.parent.mkdir(parents=True, exist_ok=True)
-    state_file.write_text(json.dumps(seen, indent=1))
-    if not new:
-        print(json.dumps({"wakeAgent": False}))
-        return
-    print("New newsletter issues: %d" % len(new))
-    print(json.dumps({"wakeAgent": True, "context": {"newsletter_issues": new}}, ensure_ascii=False))
+    # Everything listed now counts as seen: only the latest issue is sent.
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text(json.dumps((urls + [u for u in seen if u not in urls])[:500], indent=1))
+    print("New issue of %s: %s" % (name, issue["title"]))
+    print(json.dumps({"wakeAgent": True, "context": {"newsletter_issue": issue}}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit("run a newsletter-<name>.py script instead")
