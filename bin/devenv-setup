@@ -505,6 +505,24 @@ step "Coding agents"
 has claude || [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash
 [ -x "$HOME/.opencode/bin/opencode" ] || curl -fsSL https://opencode.ai/install | bash
 
+if [ "${HERMES:-no}" = yes ]; then
+    step "Hermes Agent (user hermes, Telegram gateway)"
+    # Its own user, without sudo: the agent takes commands from Telegram and
+    # runs shell commands, so it must not see this user's home, SSH keys or
+    # gh login. Linger starts its gateway service at boot, without a login.
+    id hermes >/dev/null 2>&1 || sudo adduser --disabled-password --comment "" hermes
+    loginctl show-user hermes -p Linger 2>/dev/null | grep -q =yes || sudo loginctl enable-linger hermes
+    # Installs into ~hermes/.hermes with its own uv, Python and Node (not
+    # mise). No browser (Chromium is too heavy for 4 GB) and no computer use
+    # (no screen with the lid closed); add them later with 'hermes pm install'.
+    if ! sudo test -x /home/hermes/.local/bin/hermes; then
+        sudo -iu hermes env XDG_RUNTIME_DIR="/run/user/$(id -u hermes)" bash -c \
+            'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive --skip-browser --skip-computer-use --install-gateway-service'
+    fi
+    pgrep -u hermes -f 'gateway run' >/dev/null ||
+        later "Hermes: in a terminal run 'sudo -iu hermes', then 'hermes setup' (Nous Portal, a model, decline shared metrics), 'hermes setup gateway' (Telegram, only your user ID) and 'hermes gateway start'."
+fi
+
 if [ "$LOCAL_AI" = yes ]; then
     step "Local AI (ollama, llama.cpp completion server, llm)"
     "$HOME/.local/bin/uv" tool install llm --with llm-ollama
