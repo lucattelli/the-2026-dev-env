@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=devenv
+Description=Login screen of the-2026-dev-env: Debian's own login background, a clock and a password field
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=devenv
+Theme-API=2.0
+QtVersion=6
