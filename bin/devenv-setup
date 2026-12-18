@@ -105,7 +105,7 @@ apt_install build-essential git curl wget pkg-config libssl-dev ca-certificates 
     ripgrep fd-find fzf bat tmux jq htop xclip unzip \
     zsh zsh-autosuggestions zsh-syntax-highlighting \
     fwupd unattended-upgrades timeshift flatpak rfkill blueman power-profiles-daemon \
-    alacritty fonts-jetbrains-mono libfuse2t64 \
+    alacritty fonts-jetbrains-mono fonts-inter libfuse2t64 \
     libreoffice libreoffice-l10n-pt-br hunspell-pt-br \
     thunderbird thunderbird-l10n-pt-br firefox-esr firefox-esr-l10n-pt-br chromium chromium-l10n
 [ "$ZRAM" = yes ] && apt_install zram-tools
@@ -448,6 +448,23 @@ EOT
 elif [ -f "$sddm_hidpi" ]; then
     sudo rm -f "$sddm_hidpi"
 fi
+
+# The login screen's theme: sddm/devenv in the repo (Debian's own login
+# background, a clock and a password field; plain QtQuick). Copied rather
+# than linked, because the sddm user can't read the home directory.
+theme_dir=/usr/share/sddm/themes/devenv
+sudo install -d "$theme_dir" /etc/sddm.conf.d
+theme_changed=no
+for f in "$repo"/sddm/devenv/*; do
+    if write_root "$theme_dir/$(basename "$f")" < "$f"; then theme_changed=yes; fi
+done
+if write_root /etc/sddm.conf.d/devenv-theme.conf << 'EOT'
+# Written by devenv-setup: the repo's login screen (sddm/devenv).
+[Theme]
+Current=devenv
+EOT
+then theme_changed=yes; fi
+[ "$theme_changed" = yes ] && note "login screen: devenv theme (shown from the next login)"
 
 # zsh is the interactive shell (scripts stay bash). ~/.zshrc loads the
 # repo's zsh/zshrc; the git aliases come from Oh My Zsh's git plugin, cloned

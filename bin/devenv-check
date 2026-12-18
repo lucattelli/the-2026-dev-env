@@ -153,6 +153,7 @@ if [ -n "${SCREEN_DPI:-}" ]; then
     [ -n "${DISPLAY:-}" ] && check "screen DPI $SCREEN_DPI active in X" 'xrdb -query | grep -qx "Xft.dpi:[[:space:]]*$SCREEN_DPI"'
     check "login screen scaled (SDDM)" 'grep -q -- "-dpi $SCREEN_DPI" /etc/sddm.conf.d/devenv-hidpi.conf'
 fi
+check "login screen theme (SDDM devenv)" 'grep -qx "Current=devenv" /etc/sddm.conf.d/devenv-theme.conf && diff -q "$repo/sddm/devenv/Main.qml" /usr/share/sddm/themes/devenv/Main.qml'
 
 section "Git and keys"
 check "git name and email" 'git config --global user.name && git config --global user.email'
