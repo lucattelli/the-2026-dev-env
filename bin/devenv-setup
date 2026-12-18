@@ -350,11 +350,10 @@ sudo flatpak install -y --noninteractive flathub com.bitwarden.desktop
 # A profile can turn it off with DROPBOX=no (it keeps a few hundred MB of
 # RAM busy, which the 4 GB MacBook Air may not want).
 [ "${DROPBOX:-yes}" = yes ] && sudo flatpak install -y --noninteractive flathub com.dropbox.Client
-# Start Dropbox at login. Its own "start on system startup" option doesn't
-# work from the Flatpak: it writes the autostart entry inside the sandbox
-# (~/.var/app/...), where the session never looks. So the setup writes it
-# to ~/.config/autostart. X-LXQt-Need-Tray waits for the panel's tray, or
-# the Dropbox icon has nowhere to go.
+# Start Dropbox at login. The Flatpak leaves no autostart entry anywhere
+# (none in ~/.config/autostart or inside its sandbox on the XPS), so the
+# setup writes one. X-LXQt-Need-Tray waits for the panel's tray, or the
+# Dropbox icon has nowhere to go.
 dropbox_autostart="$HOME/.config/autostart/com.dropbox.Client.desktop"
 if [ "${DROPBOX:-yes}" = yes ]; then
     want="[Desktop Entry]

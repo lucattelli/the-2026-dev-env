@@ -1022,10 +1022,8 @@ flatpak install flathub com.bitwarden.desktop
 Dropbox also comes from Flathub (`com.dropbox.Client`); `devenv-setup`
 installs it on every machine unless the profile sets `DROPBOX=no`. Open it
 from the menu once to sign in; it syncs into `~/Dropbox`. The setup also
-starts it at every login, with `~/.config/autostart/com.dropbox.Client.desktop`:
-Dropbox's own "start on system startup" option doesn't work from the
-Flatpak, because it writes that entry inside the sandbox
-(`~/.var/app/com.dropbox.Client/`), where the session never looks.
+starts it at every login, with `~/.config/autostart/com.dropbox.Client.desktop`,
+because the Flatpak leaves no autostart entry of its own.
 `X-LXQt-Need-Tray=true` makes LXQt wait for the panel's tray first.
 
 Also install the Bitwarden browser extension for filling in passwords.
