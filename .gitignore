@@ -4,3 +4,5 @@
 lxqt/lxqt-config-monitor/
 # tmux plugins installed locally by TPM
 tmux/plugins/
+# Python bytecode
+__pycache__/
