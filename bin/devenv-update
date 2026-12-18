@@ -134,6 +134,19 @@ else
     echo "No new commits in the repo, so devenv-setup didn't run (devenv-update --setup runs it anyway)."
 fi
 
+# devenv-check, showing only what isn't ok (it's read-only). Its problems
+# don't fail the update: they're listed for you to look at.
+if [ -x "$repo/bin/devenv-check" ]; then
+    step "devenv-check (only what isn't ok)"
+    "$repo/bin/devenv-check" 2>&1 | awk '
+        /^== / { section = $0; next }
+        /^ok / || /^$/ { next }
+        /^Checking / { next }
+        / failed, .* manual steps to do\.$/ { summary = $0; next }
+        { if (section != "") { print "  " section; section = "" } print "    " $0 }
+        END { print "  " summary }' || true
+fi
+
 echo
 echo "Neovim plugins (:lua vim.pack.update()), Mason (:Mason, U) and"
 echo "container images are updated separately."
