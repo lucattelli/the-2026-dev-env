@@ -1042,8 +1042,7 @@ in order, and stops at the first error:
 0. This repo: `git fetch`, and if there are new commits, a fast-forward
    pull and a restart of `devenv-update` with the new version (if the pull
    can't fast-forward because of local changes, it says so and goes on
-   with the current version). When it pulled, the end of the run reminds
-   you to run `devenv-setup` to apply the new commits.
+   with the current version).
 1. Timeshift snapshot (macOS: Time Machine local snapshot)
 2. APT (Debian plus the Docker and NVIDIA repos), then `autoremove` for
    old kernels and leftover dependencies
@@ -1056,6 +1055,10 @@ in order, and stops at the first error:
 7. zsh git aliases (`git pull` of the Oh My Zsh clone)
 8. Rust (`rustup update`)
 9. tldr pages
+10. `devenv-setup`, when step 0 brought new commits, so new packages,
+    configs and host profile changes are applied in the same run.
+    `devenv-update --setup` runs it even without new commits;
+    `devenv-update --no-setup` skips it.
 
 It asks for the sudo password once, keeps the APT and Flatpak
 confirmations so you can review what changes, and skips tools that aren't
