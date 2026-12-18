@@ -1059,6 +1059,8 @@ in order, and stops at the first error:
     configs and host profile changes are applied in the same run.
     `devenv-update --setup` runs it even without new commits;
     `devenv-update --no-setup` skips it.
+11. `devenv-check`, showing only what isn't ok (FAIL and todo lines, by
+    section, plus the count). It doesn't fail the update.
 
 It asks for the sudo password once, keeps the APT and Flatpak
 confirmations so you can review what changes, and skips tools that aren't
