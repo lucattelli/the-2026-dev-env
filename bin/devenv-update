@@ -94,11 +94,15 @@ fi
 # installed, and 'plugin update' fails on an unregistered plugin.
 if has claude && claude plugin marketplace list 2>/dev/null | grep -q brl; then
     step "Claude Code plugins (brl)"
-    claude plugin marketplace update brl
-    if claude plugin list 2>/dev/null | grep -q 'brl@brl'; then
-        claude plugin update brl@brl
-    else
-        claude plugin install brl@brl
+    # Not fatal: the marketplace is a private repo fetched over SSH, so a
+    # machine whose key GitHub doesn't accept would stop the whole update.
+    if ! { claude plugin marketplace update brl &&
+           if claude plugin list 2>/dev/null | grep -q 'brl@brl'; then
+               claude plugin update brl@brl
+           else
+               claude plugin install brl@brl
+           fi; }; then
+        echo "    failed; the rest goes on. Check this machine's GitHub key: ssh -T git@github.com"
     fi
 fi
 
