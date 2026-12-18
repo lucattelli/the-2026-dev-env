@@ -350,6 +350,29 @@ sudo flatpak install -y --noninteractive flathub com.bitwarden.desktop
 # A profile can turn it off with DROPBOX=no (it keeps a few hundred MB of
 # RAM busy, which the 4 GB MacBook Air may not want).
 [ "${DROPBOX:-yes}" = yes ] && sudo flatpak install -y --noninteractive flathub com.dropbox.Client
+# Start Dropbox at login. Its own "start on system startup" option doesn't
+# work from the Flatpak: it writes the autostart entry inside the sandbox
+# (~/.var/app/...), where the session never looks. So the setup writes it
+# to ~/.config/autostart. X-LXQt-Need-Tray waits for the panel's tray, or
+# the Dropbox icon has nowhere to go.
+dropbox_autostart="$HOME/.config/autostart/com.dropbox.Client.desktop"
+if [ "${DROPBOX:-yes}" = yes ]; then
+    want="[Desktop Entry]
+Type=Application
+Name=Dropbox
+Comment=Written by devenv-setup: start Dropbox (Flatpak) at login
+Exec=flatpak run com.dropbox.Client
+Icon=com.dropbox.Client
+X-LXQt-Need-Tray=true
+X-GNOME-Autostart-enabled=true"
+    if [ "$(cat "$dropbox_autostart" 2>/dev/null)" != "$want" ]; then
+        mkdir -p "$(dirname "$dropbox_autostart")"
+        printf '%s\n' "$want" > "$dropbox_autostart"
+        note "Dropbox: starts at login (~/.config/autostart)"
+    fi
+else
+    rm -f "$dropbox_autostart"
+fi
 
 step "Brightness and Windows keys (LXQt shortcuts)"
 # notify-send shows the new level on screen, like the volume keys.
@@ -698,7 +721,7 @@ mise_exec gh auth status >/dev/null 2>&1 || pending+=("Log in to the GitHub CLI:
 [ -f "$HOME/.claude/.credentials.json" ] || pending+=("Log in to Claude Code: claude")
 [ -f "$HOME/.codex/auth.json" ] || pending+=("Log in to Codex: codex")
 if [ "${DROPBOX:-yes}" = yes ] && [ ! -d "$HOME/Dropbox" ]; then
-    pending+=("Dropbox: open it from the menu and sign in (it then starts at every login).")
+    pending+=("Dropbox: open it from the menu and sign in (from then on it starts at login).")
 fi
 [ -n "$(find "$HOME/.local/share/nvim/site/pack" -mindepth 3 -maxdepth 3 2>/dev/null)" ] ||
     pending+=("Open nvim once to install plugins and language servers.")
