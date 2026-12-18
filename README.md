@@ -633,10 +633,8 @@ Credentials for both live outside the repo (`~/.codex/`,
 - runs the official installer as `hermes`, without computer use (no screen
   with the lid closed). Everything lands in `~hermes/.hermes`, with its own
   uv, Python and Node, outside mise;
-- installs Hermes's own Chromium (`hermes pm install chromium`) and gives it
-  one persistent profile (`browser.user_data_dir` =
-  `~hermes/.hermes/browser-profile`) instead of a throwaway one per
-  session, so sites you sign in to stay signed in.
+- installs Hermes's own Chromium (`hermes pm install chromium`) for its
+  browser tools.
 
 The rest is interactive, once:
 
@@ -647,31 +645,16 @@ hermes setup gateway    # Telegram: bot token from @BotFather, only your user ID
 hermes gateway start
 ```
 
-#### Signing in to sites (Google)
+#### Google
 
-Google refuses sign-ins typed by an automated browser ("This browser or
-app may not be secure"), so the agent can't sign in to Google itself, even
-with the password in its vault. Sign in by hand, once, in the agent's
-browser profile:
-
-```sh
-devenv-hermes-browser-login          # Google; or pass another URL
-```
-
-Run it on the mba's screen, or from another Linux machine over SSH with X
-forwarding (`ssh -X mba`, then the command; the window shows on your
-machine, slowly). It opens Hermes's Chromium as `hermes` with that profile,
-lets `hermes` use the display only while the window is open (`xhost`, or
-the forwarded X cookie over SSH), and uses `--password-store=basic` so the
-agent's headless browser can decrypt the cookies. Sign in and close the
-window. Test by asking Hermes on Telegram to open mail.google.com and say
-which account is signed in. Google asks to sign in again now and then: run
-it again.
-
-This gives the agent the whole Google account (mail, Drive, security
-settings). For Gmail, Calendar or Drive alone, Hermes's Google Workspace
-skill (OAuth, with only the scopes you approve, revocable in the Google
-account) is the narrower option.
+Not through the agent's browser. Google refuses sign-ins typed by an
+automated browser ("This browser or app may not be secure"), even with the
+password in Hermes's vault. Signing in by hand in a persistent browser
+profile (`browser.user_data_dir`) was tried too: the cookies were saved,
+but Hermes recreated the profile directory when its next browser session
+started, so the agent was signed out again. Use Hermes's Google Workspace
+skill instead: OAuth, approved in your own browser, limited to the scopes
+you choose and revocable in the Google account.
 
 #### Newsletter digest
 

@@ -570,23 +570,15 @@ if [ "${HERMES:-no}" = yes ]; then
             note "hermes script: $(basename "$f")"
         done
     fi
-    # Browser: Hermes's own Chromium, with one persistent profile instead of
-    # a throwaway one per session, so sites you sign in to by hand stay
-    # signed in (Google blocks sign-ins typed by an automated browser).
-    # devenv-hermes-browser-login opens that profile for you to sign in.
+    # Browser: Hermes's own Chromium, for the agent's browser tools. Not for
+    # Google: it refuses sign-ins typed by an automated browser, and a
+    # sign-in done by hand doesn't last (Hermes recreated the persistent
+    # profile at the start of each session); use the Google Workspace skill.
     if sudo test -x /home/hermes/.local/bin/hermes; then
         hermes_as() { sudo -iu hermes env XDG_RUNTIME_DIR="/run/user/$(id -u hermes)" "$@"; }
         if ! sudo sh -c 'ls -d /home/hermes/.hermes/tools/chromium-*/chrome-linux64/chrome' >/dev/null 2>&1; then
             hermes_as /home/hermes/.local/bin/hermes pm install chromium
         fi
-        hermes_profile=/home/hermes/.hermes/browser-profile
-        if ! sudo grep -qE "^[[:space:]]+user_data_dir: \"?$hermes_profile\"?$" /home/hermes/.hermes/config.yaml 2>/dev/null; then
-            hermes_as /home/hermes/.local/bin/hermes config set browser.user_data_dir "$hermes_profile"
-            hermes_as systemctl --user try-restart hermes-gateway || true
-            note "hermes browser: persistent profile $hermes_profile"
-        fi
-        sudo test -f "$hermes_profile/Default/Cookies" ||
-            later "Hermes browser: sign in to Google (and other sites) by hand with devenv-hermes-browser-login, from the mba's screen or over ssh -X."
     fi
     # Cron jobs, once the Telegram gateway is set up (hermes setup gateway):
     # created when no job runs that script yet, so existing ones (and their
