@@ -19,7 +19,7 @@ lxqt/        LXQt settings (panel, shortcuts, power), linked as ~/.config/lxqt
 starship/    prompt config
 brl-stocks/  watchlist for brl-stocks, linked as ~/.config/brl-stocks
 sddm/        login screen theme (devenv), copied to /usr/share/sddm/themes
-lxqt/        desktop theme (devenv): LXQt theme, xfwm4 and wallpaper generators
+desktop/     desktop theme (devenv): LXQt theme, xfwm4 and wallpaper generators
 x11/         XCompose (' + c = ç), linked as ~/.XCompose
 ```
 
@@ -215,20 +215,20 @@ Set by `devenv-setup` on every machine:
   `#2b2b37`, muted text `#9c9aae`, text `#e7e6ef`, and lavender `#9d8cff`
   only on selection, focus and the active window. Inter for text,
   Papirus-Dark icons, the Breeze cursor. The setup applies:
-  - LXQt (panel, menu, notifications, runner): `lxqt/theme`, linked to
-    `~/.local/share/lxqt/themes/devenv`. It is LXQt's own "dark" theme
+  - LXQt (panel, menu, notifications, runner): `desktop/theme`, linked to
+    `~/.local/share/desktop/themes/devenv`. It is LXQt's own "dark" theme
     (LGPL-2.1, from lxqt-themes 2.1) recolored, with a few overrides at the
     end of each `.qss`;
   - Qt apps: the Fusion style with the palette, in `~/.config/lxqt/lxqt.conf`;
-  - window borders: an xfwm4 theme drawn by `lxqt/make-xfwm4-theme.py` at the
+  - window borders: an xfwm4 theme drawn by `desktop/make-xfwm4-theme.py` at the
     machine's scale (`SCREEN_DPI` / 96), because xfwm4 doesn't scale themes.
     Title centered in Inter Medium, buttons as dots on the right (lavender
     close, gray minimize and maximize; the symbol shows on hover). Set
     through xfconf, so it needs the desktop session; from a text console
     the setup lists it for later;
   - GTK: Adwaita-dark (its colors are built in). GTK 4 / libadwaita apps
-    also get the palette from `lxqt/gtk-4.0.css`;
-  - wallpaper: `lxqt/make-wallpaper.py`, the background with two soft
+    also get the palette from `desktop/gtk-4.0.css`;
+  - wallpaper: `desktop/make-wallpaper.py`, the background with two soft
     glows, in `~/.local/share/backgrounds/devenv.png`.
 
   Generated files are redone when their generator changes. To change a

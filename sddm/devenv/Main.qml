@@ -6,7 +6,7 @@ Rectangle {
     id: root
     color: config.backgroundColor || "#15151b"
 
-    // The desktop's Ardósia palette (lxqt/theme): lavender only on focus
+    // The desktop's Ardósia palette (desktop/theme): lavender only on focus
     // and the sign-in button.
     readonly property color textColor: "#e7e6ef"
     readonly property color mutedColor: "#9c9aae"

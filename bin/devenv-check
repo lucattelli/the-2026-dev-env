@@ -141,10 +141,10 @@ declare -A targets=(
     [$HOME/.config/alacritty]=alacritty [$HOME/.claude/CLAUDE.md]=claude/CLAUDE.md
     [$HOME/.codex/AGENTS.md]=claude/CLAUDE.md [$HOME/.XCompose]=x11/XCompose
 )
-[ -d "$repo/lxqt" ] && targets[$HOME/.config/lxqt]=lxqt
 for l in "${!targets[@]}"; do
     check "${l/#$HOME/\~} -> repo" '[ "$(readlink "$l")" = "$repo/${targets[$l]}" ]'
 done
+check "~/.config/lxqt is LXQt's own settings (not a link)" '[ -d ~/.config/lxqt ] && [ ! -L ~/.config/lxqt ]'
 check "~/.zshrc sources the repo zshrc" 'grep -qF "$repo/zsh/zshrc" ~/.zshrc'
 check "default shell is zsh" '[ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ]'
 check "git aliases (Oh My Zsh git plugin) cloned" '[ -f ~/.local/share/ohmyzsh/plugins/git/git.plugin.zsh ]'
@@ -155,7 +155,7 @@ if [ -n "${SCREEN_DPI:-}" ]; then
     check "login screen scaled (SDDM)" 'grep -q -- "-dpi $SCREEN_DPI" /etc/sddm.conf.d/devenv-hidpi.conf'
 fi
 check "login screen theme (SDDM devenv)" 'grep -qx "Current=devenv" /etc/sddm.conf.d/devenv-theme.conf && diff -q "$repo/sddm/devenv/Main.qml" /usr/share/sddm/themes/devenv/Main.qml'
-check "LXQt theme devenv, Fusion, Papirus-Dark" 'grep -qx "theme=devenv" ~/.config/lxqt/lxqt.conf && grep -qx "style=Fusion" ~/.config/lxqt/lxqt.conf && [ -f ~/.local/share/lxqt/themes/devenv/lxqt-panel.qss ]'
+check "LXQt theme devenv, Fusion, Papirus-Dark" 'grep -qx "theme=devenv" ~/.config/lxqt/lxqt.conf && grep -qx "style=Fusion" ~/.config/lxqt/lxqt.conf && [ -f ~/.local/share/desktop/themes/devenv/lxqt-panel.qss ]'
 check "window borders theme generated (xfwm4)" '[ -f ~/.local/share/themes/devenv/xfwm4/themerc ]'
 manual "xfwm4 uses the devenv theme (run devenv-setup in the desktop)" '[ "$(xfconf-query -c xfwm4 -p /general/theme)" = devenv ]'
 check "GTK: Adwaita-dark, Papirus-Dark" 'grep -qx "gtk-theme-name=Adwaita-dark" ~/.config/gtk-3.0/settings.ini && grep -qx "gtk-icon-theme-name=Papirus-Dark" ~/.config/gtk-3.0/settings.ini'
