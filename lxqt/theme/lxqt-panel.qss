@@ -1,0 +1,826 @@
+/*
+ * General panel settings
+ */
+
+LXQtPanel #BackgroundWidget {
+    background: #15151b;
+}
+
+QToolTip {
+    border: 1px solid #2b2b37;
+    background: #1e1e27;
+    padding: 2px;
+    margin: 0px;
+    color: #e7e6ef;
+}
+
+/*
+ * General plugins settings
+ */
+
+Plugin,
+LXQtPanelPlugin {
+    padding: 0;
+    spacing: 20px;
+    qproperty-moveMarkerColor: #9d8cff;
+}
+
+Plugin > QWidget,
+Plugin > QWidget > QWidget {
+    color: #e7e6ef;
+}
+
+Plugin > QToolButton,
+Plugin > QWidget > QToolButton,
+Plugin > QWidget > QToolButton > QWidget > QToolButton,
+LXQtPanelPlugin > QToolButton {
+    margin: 0;
+    border: 1px solid transparent;
+    qproperty-iconSize: 24px;
+    color: #e7e6ef;
+}
+
+Plugin > QToolButton:hover,
+Plugin > QWidget > QToolButton:hover,
+LXQtPanelPlugin > QToolButton:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+Plugin > QToolButton:pressed,
+Plugin > QWidget > QToolButton:pressed,
+LXQtPanelPlugin > QToolButton:pressed {
+    padding: 4px;
+}
+
+/*
+ * Volume plugin
+ */
+VolumePopup {
+    background: #2b2b37;
+    margin: 2px;
+}
+
+VolumePopup > QPushButton {
+    border: 1px solid #3b3b4a;
+    border-radius: 2px;
+    color: #e7e6ef;
+    background: rgba(231, 230, 239, 8%);
+    padding: 2px 10px;
+    margin: 3px;
+    qproperty-iconSize: 24px;
+}
+
+VolumePopup > QPushButton:hover {
+    border: 1px solid #3b3b4a;
+    border-radius: 2px;
+    background: rgba(231, 230, 239, 8%);
+}
+
+VolumePopup > QSlider::groove:vertical {
+    background: #2b2b37;
+    width: 8px;
+    border-radius: 3px;
+}
+
+VolumePopup > QSlider::handle:vertical {
+    height: 10px;
+    background: #e7e6ef;
+    border-radius: 5px;
+    margin: 0 -4px; /* expand outside the groove */
+}
+
+VolumePopup > QSlider::add-page:vertical {
+    background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+            stop: 0 #9c9aae, stop: 1 #9c9aae);
+    border: 1px solid #2b2b37;
+    border-radius: 3px;
+
+}
+
+VolumePopup > QSlider::sub-page:vertical {
+    background: #1e1e27;
+    border-radius: 3px;
+}
+
+/*
+ *Backlight Plugin
+ */
+#Backlight QToolButton {
+    color: #e7e6ef;
+    background: #1e1e27;
+    padding: 2px;
+    margin: 1px;
+    qproperty-iconSize: 24px;
+}
+
+#Backlight QToolButton:pressed {
+    padding: 4px;
+}
+
+#Backlight QToolButton:hover {
+    border: 1px solid #3b3b4a;
+    border-radius: 2px;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#Backlight > SliderDialog {
+    background: #2b2b37;
+}
+
+#Backlight > SliderDialog > QSlider::groove:vertical {
+    background: #2b2b37;
+    width: 5px;
+    border-radius: 3px;
+}
+
+#Backlight > SliderDialog > QSlider::handle:vertical {
+    height: 10px;
+    background: #e7e6ef;
+    border-radius: 4px;
+    margin: 0 -4px; /* expand outside the groove */
+}
+
+#Backlight > SliderDialog > QSlider::add-page:vertical {
+    background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+            stop: 0 #9c9aae, stop: 1 #9c9aae);
+    border: 1px solid #2b2b37;
+}
+
+#Backlight > SliderDialog > QSlider::sub-page:vertical {
+    background: #1e1e27;
+}
+
+/*
+ * Desktopswitch
+ */
+#DesktopSwitch QToolButton:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#DesktopSwitch QToolButton:on {
+    background: rgba(157, 140, 255, 22%);
+    border: 1px solid rgba(157, 140, 255, 22%);
+    font: bold;
+}
+
+#DesktopSwitch QToolButton:hover:on {
+    background: rgba(157, 140, 255, 22%);
+    border: 1px solid rgba(157, 140, 255, 22%);
+}
+
+#DesktopSwitch QToolButton:pressed {
+    background: rgba(157, 140, 255, 22%);
+    padding: 4px;
+}
+
+#DesktopSwitch QToolButton[urgent="true"] {
+    color: #e7e6ef;
+    background: rgba(157, 140, 255, 22%);
+    border: 1px solid #9d8cff;
+}
+
+/*
+ * QuickLaunch
+ */
+#QuickLaunchPlaceHolder {
+    color: #9c9aae;
+    padding: 0 5px;
+}
+
+#QuickLaunch QToolButton {
+    border: 0px;
+    margin: 1px;
+    padding: 2px;
+}
+
+#QuickLaunch QToolButton:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#QuickLaunch QToolButton:pressed {
+    padding: 4px;
+}
+
+/*
+ * TaskBar
+ */
+#TaskBar QToolButton {
+    margin: 2px;
+    padding: 2px;
+}
+
+#TaskBar QToolButton:on {
+    border: 1px solid #2b2b37;
+    background: #1e1e27;
+}
+
+#TaskBar QToolButton:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#TaskBar QToolButton:pressed {
+    padding: 4px;
+}
+
+#TaskBar QToolButton[urgent="true"] {
+    color: palette(highlighted-text);
+    background: palette(highlight);
+}
+
+#TaskBar LXQtGroupPopup {
+    background: #1e1e27;
+    border: 1px solid #2b2b37;
+    ;
+}
+
+/*
+ * Calendar Widget
+ */
+QCalendarWidget QAbstractItemView:enabled {
+    color: #e7e6ef;
+    background: #15151b;
+    selection-background-color: rgba(157, 140, 255, 22%);
+    selection-color: #e7e6ef;
+}
+
+QCalendarWidget QAbstractItemView:disabled {
+    color: #9c9aae;
+}
+
+QCalendarWidget QWidget {
+    alternate-background-color: #2b2b37;
+}
+
+QCalendarWidget #qt_calendar_navigationbar,
+QCalendarWidget #qt_calendar_navigationbar * {
+    background-color: #2b2b37;
+    color: #e7e6ef;
+}
+
+QCalendarWidget #qt_calendar_monthbutton {
+    padding: 2px;
+    margin: 2px;
+}
+
+QCalendarWidget #qt_calendar_monthbutton:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+QCalendarWidget #qt_calendar_monthbutton::menu-indicator {
+    image: none;
+}
+
+QCalendarWidget QTableView {
+    selection-background-color: #2b2b37;
+}
+
+QCalendarWidget #qt_calendar_nextmonth {
+    max-height: 20px;
+    min-height: 20px;
+    qproperty-icon: url(calendar-popup/right-arrow.svg);
+}
+
+QCalendarWidget #qt_calendar_prevmonth {
+    max-height: 20px;
+    min-height: 20px;
+    qproperty-icon: url(calendar-popup/left-arrow.svg);
+}
+
+/*
+ * Clock
+ */
+#Clock:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#Clock > QWidget {
+    margin: 2px;
+}
+
+#Clock #TimeLabel {
+    color: #e7e6ef;
+    margin-right: 2px;
+    margin-left: 2px;
+}
+
+#Clock #DateLabel {
+    color: #e7e6ef;
+    margin-right: 2px;
+    margin-left: 2px;
+}
+
+/*
+ * Tray
+ */
+#Tray {
+    min-width: 6px;
+    padding-left: 2px;
+    padding-right: 2px;
+}
+
+TrayIcon {
+    margin: 2px;
+}
+
+/*
+ * All menus
+ */
+
+QMenu {
+    margin: 0px;
+    padding: 2px;
+    border: 1px solid #2b2b37;
+    border-bottom-color: #2b2b37;
+    border-right-color: #2b2b37;
+    background: #1e1e27;
+    color: #e7e6ef;
+}
+
+QMenu::icon {
+    background-color: transparent;
+    border: 20px;
+}
+
+QMenu QToolButton {
+    background-color: #2b2b37;
+    padding: 5px;
+    border: none;
+    color: #e7e6ef;
+    font: bold italic;
+}
+
+QMenu::separator {
+    background-color: #2b2b37;
+    height: 1px;
+}
+
+QMenu::item {
+    border: 10px solid transparent;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-right-width: 5px;
+    padding: 6px 40px 6px 24px;
+    background: transparent;
+    color: #e7e6ef;
+}
+
+QMenu::item:selected {
+    border: 10px solid rgba(157, 140, 255, 22%);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-right-width: 5px;
+    background: rgba(157, 140, 255, 22%);
+    color: #e7e6ef;
+}
+
+QMenu::item:selected:disabled {
+    background-color: palette(text);
+}
+
+QMenu::item:disabled {
+    color: #9c9aae;
+    background-color: transparent;
+}
+
+QMenu::right-arrow {
+    image: url(arrow-right.svg);
+}
+
+QMenu::left-arrow {
+    image: url(arrow-left.svg);
+}
+
+QMenu::indicator {
+    width: 13px;
+    height: 13px;
+}
+
+QMenu::indicator:non-exclusive:unchecked {
+    image: url(unchecked.svg);
+}
+
+QMenu::indicator:non-exclusive:checked {
+    image: url(checked.svg);
+}
+
+/*
+ * Main menu
+ */
+
+#MainMenu {
+    margin: 2px;
+    padding: 2px;
+    border: none;
+    background: #1e1e27;
+    qproperty-icon: url(mainmenu.svg);
+    color: #e7e6ef;
+}
+
+#MainMenu QLineEdit {
+    background: #15151b;
+    border: 1px solid #2b2b37;
+    border-bottom-width: 0px;
+    border-right-width: 0px;
+    border-left-width: 0px;
+    padding: 3px;
+    margin-bottom: 1px;
+    color: #e7e6ef;
+    selection-background-color: rgba(157, 140, 255, 22%);
+}
+
+#MainMenu ActionView {
+    border: none;
+    background: #15151b;
+    color: #e7e6ef;
+}
+
+#MainMenu ActionView::item {
+    background: #15151b;
+    color: #e7e6ef;
+    border: none;
+    padding: 4px 3px 4px 10px;
+}
+
+#MainMenu ActionView::item:hover {
+    background: rgba(157, 140, 255, 22%);
+    color: #e7e6ef;
+}
+
+#MainMenu ActionView::item:selected {
+    background: rgba(157, 140, 255, 22%);
+    color: #e7e6ef;
+}
+
+/*
+ * Fancy menu
+ */
+#FancyMenu {
+    margin: 2px;
+    padding: 2px;
+    border: none;
+    background: #1e1e27;
+    qproperty-icon: url(mainmenu.svg);
+    color: #e7e6ef;
+}
+
+LXQtFancyMenuWindow {
+    background: rgba(0, 0, 0, 0%);/*disabled transparency because buggy*/
+}
+
+#FancyMenu QLineEdit {
+    background: #15151b;
+    border: 1px solid #2b2b37;
+    padding: 3px;
+    margin-bottom: 1px;
+    color: #e7e6ef;
+    selection-background-color: rgba(157, 140, 255, 22%);
+}
+
+#FancyMenu #AppView {
+    border: 1px solid grey;
+    background: #1e1e27;
+    color: #e7e6ef;
+}
+
+#FancyMenu QListView::item {
+    color: #e7e6ef;
+    border: none;
+    padding: 4px 3px 4px 10px;
+}
+
+#FancyMenu QListView::item:hover {
+    background: rgba(157, 140, 255, 30%);
+    color: #e7e6ef;
+}
+
+#FancyMenu QListView::item:selected {
+    background: rgba(157, 140, 255, 22%);
+    color: #e7e6ef;
+}
+
+#FancyMenu QListView::focus {
+    outline:transparent;
+    padding: 0px;
+}
+
+#FancyMenu QToolButton {
+    margin: 3px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    padding: 4px;
+    background: transparent;
+}
+
+#FancyMenu QToolButton:hover,
+#FancyMenu QToolButton:focus {
+    background: rgba(157, 140, 255, 22%);
+    border: 1px solid grey;
+}
+
+#FancyMenu QToolButton:pressed {
+    background: rgba(157, 140, 255, 22%);
+}
+
+#FancyMenu QScrollBar:vertical {
+    background-color: transparent;
+    width: 15px;
+    margin: 2px 2px 2px 2px;
+    border: 1px solid transparent;
+}
+
+#FancyMenu QScrollBar:horizontal {
+    background-color: transparent;
+    height: 15px;
+    margin: 2px 2px 2px 2px;
+    border: 1px solid transparent;
+}
+
+#FancyMenu QScrollBar::handle:vertical {
+    background-color: rgba(157, 140, 255, 22%);
+    border: 0px solid rgba(157, 140, 255, 22%);
+    min-height: 40px;
+    border-radius: 3px;
+    margin: 1px;
+}
+
+#FancyMenu QScrollBar::handle:horizontal {
+    background-color: rgba(157, 140, 255, 22%);
+    border: 0px solid rgba(157, 140, 255, 22%);
+    min-width: 40px;
+    border-radius: 3px;
+    margin: 1px;
+}
+
+#FancyMenu QScrollBar::handle:hover{
+    background-color: rgba(157, 140, 255, 22%);
+    border: 1px solid rgba(157, 140, 255, 22%);
+    margin: 0px;
+}
+
+#FancyMenu QScrollBar::add-line:vertical,
+#FancyMenu QScrollBar::sub-line:vertical {
+    border: 0px solid transparent;
+    background: transparent;
+    width: 0px;
+}
+
+#FancyMenu QScrollBar::add-line:horizontal,
+#FancyMenu QScrollBar::sub-line:horizontal {
+    border: 0px solid transparent;
+    background: transparent;
+    width: 0px;
+}
+
+#FancyMenu QAbstractScrollArea::corner {
+    background: transparent;
+}
+
+/*
+ * Mount plugin
+ */
+#LXQtMountPlugin {
+    margin: 2px;
+}
+
+#LXQtMountPopup {
+    background-color: #2b2b37;
+    padding: 4px;
+}
+
+#LXQtMountPopup > MenuDiskItem {
+    border-radius: 4px;
+}
+
+#LXQtMountPopup > MenuDiskItem:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#LXQtMountPopup #EjectButton,
+#LXQtMountPopup #DiskButton {
+    qproperty-iconSize: 22px;
+    background-color: transparent;
+    border: none;
+    color: #e7e6ef;
+    padding: 4px;
+}
+
+#LXQtMountPopup #NoDiskLabel {
+    margin: 6px;
+    color: #e7e6ef;
+}
+
+
+/*
+ * ShowDesktop
+ */
+#ShowDesktop > QToolButton:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+/*
+ * KbIndicator
+ */
+#KbIndicator > QLabel {
+    padding: 3px;
+    border: 0px;
+    font: bold;
+}
+
+#KbIndicator > QLabel:disabled {
+    color: #9c9aae;
+}
+
+#KbIndicator > QLabel:enabled {
+    color: #e7e6ef;
+    background: rgba(157, 140, 255, 22%);
+}
+
+/*
+ * SysStat
+ */
+#SysStat {
+    padding: 2px 2px 2px 2px;
+    margin: 2px;
+}
+
+#SysStat > QLabel {
+    font-size: 6pt;
+}
+
+#SysStat_Graph {
+    qproperty-gridColor: rgba(231, 230, 239, 8%);
+    qproperty-titleColor: rgba(231, 230, 239, 8%);
+    qproperty-cpuSystemColor: rgb(128, 0, 0);
+    qproperty-cpuUserColor: rgb(0, 0, 128);
+    qproperty-cpuNiceColor: rgb(0, 128, 0);
+    qproperty-cpuOtherColor: rgb(128, 128, 0);
+    qproperty-frequencyColor: rgb(96, 96, 96);
+    qproperty-memAppsColor: rgb(0, 0, 128);
+    qproperty-memBuffersColor: rgb(0, 128, 0);
+    qproperty-memCachedColor: rgb(128, 128, 0);
+    qproperty-swapUsedColor: rgb(128, 0, 0);
+    qproperty-netReceivedColor: rgb(0, 0, 128);
+    qproperty-netTransmittedColor: rgb(128, 128, 0);
+}
+
+/*
+ * WorldClock
+ */
+#WorldClock:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#WorldClockContent {
+    margin-right: 2px;
+    margin-left: 2px;
+    padding: 2px;
+    color: #e7e6ef;
+    background: transparent;
+}
+
+/*
+ * CPU monitor
+ */
+#LXQtCpuLoad {
+    qproperty-fontColor: #e7e6ef;
+}
+
+/*
+ * Spacer
+ */
+#Spacer {
+    background-position: center center;
+}
+
+#Spacer[type="lined"] {
+    background-image: url(/spacer-plugin/spacer-line.svg);
+}
+
+#Spacer[type="dotted"] {
+    background-image: url(/spacer-plugin/spacer-dots.svg);
+}
+
+#Spacer[orientation="horizontal"] {
+    background-repeat: repeat-y;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+#Spacer[orientation="vertical"] {
+    background-repeat: repeat-x;
+    margin-right: 2px;
+    margin-left: 2px;
+}
+
+/*
+ * CustomCommand Plugin
+ */
+
+#Custom::hover {
+    background: #15151b;
+    color: #e7e6ef;
+}
+
+/*
+ * devenv: minimal overrides on top of the recolored base. Ardósia palette:
+ * background #15151b, surface #1e1e27, line #2b2b37, muted #9c9aae,
+ * text #e7e6ef, accent (lavender) #9d8cff, only on selection and focus.
+ */
+LXQtPanel #BackgroundWidget {
+    background: #15151b;
+    border-top: 1px solid #2b2b37;
+}
+
+QToolTip {
+    background: #2b2b37;
+    color: #e7e6ef;
+    border: 1px solid #3b3b4a;
+    border-radius: 6px;
+    padding: 4px 6px;
+}
+
+#MainMenu, #FancyMenu {
+    background: transparent;
+}
+
+Plugin > QToolButton,
+Plugin > QWidget > QToolButton,
+LXQtPanelPlugin > QToolButton {
+    border: none;
+    border-radius: 6px;
+}
+
+Plugin > QToolButton:hover,
+Plugin > QWidget > QToolButton:hover,
+LXQtPanelPlugin > QToolButton:hover {
+    border: none;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#TaskBar QToolButton {
+    border: none;
+    border-radius: 6px;
+    color: #9c9aae;
+}
+
+#TaskBar QToolButton:hover {
+    border: none;
+    background: rgba(231, 230, 239, 8%);
+    color: #e7e6ef;
+}
+
+#TaskBar QToolButton:on {
+    border: none;
+    background: rgba(157, 140, 255, 18%);
+    color: #e7e6ef;
+}
+
+#DesktopSwitch QToolButton {
+    border-radius: 6px;
+}
+
+QMenu {
+    background: #1e1e27;
+    border: 1px solid #2b2b37;
+    padding: 4px;
+    color: #e7e6ef;
+}
+
+QMenu::item {
+    border: none;
+    border-radius: 6px;
+    margin: 1px 2px;
+    padding: 6px 28px 6px 12px;
+}
+
+QMenu::item:selected {
+    border: none;
+    background: rgba(157, 140, 255, 22%);
+}
+
+QMenu::separator {
+    background: #2b2b37;
+    height: 1px;
+    margin: 4px 8px;
+}
+
+#FancyMenu QLineEdit,
+#MainMenu QLineEdit {
+    border: 1px solid #2b2b37;
+    border-radius: 6px;
+    padding: 6px;
+}
+
+#FancyMenu QLineEdit:focus,
+#MainMenu QLineEdit:focus {
+    border-color: #9d8cff;
+}
