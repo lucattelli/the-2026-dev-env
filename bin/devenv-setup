@@ -418,7 +418,31 @@ if [ "$(cat "$HOME/.config/alacritty-host.toml" 2>/dev/null)" != "$want" ]; then
     printf '%s\n' "$want" > "$HOME/.config/alacritty-host.toml"
     note "alacritty: font size ${TERMINAL_FONT_SIZE:-8}"
 fi
-link "$repo/lxqt" "$HOME/.config/lxqt"
+# ~/.config/lxqt is LXQt's own settings, never the repo's. An old line here
+# linked it to the repo's lxqt/ directory when one existed; once the theme
+# added such a directory, the setup moved the real settings aside
+# (~/.config/lxqt.bak-*) and LXQt started over inside the repo, with default
+# panel and shortcuts. Undo that: put the newest backup back, and move what
+# LXQt wrote into the repo out of it.
+lxqt_cfg="$HOME/.config/lxqt"
+if [ -L "$lxqt_cfg" ] && [[ "$(readlink -f "$lxqt_cfg")" == "$repo"/* ]]; then
+    rm "$lxqt_cfg"
+    lxqt_bak="$(find "$HOME/.config" -maxdepth 1 -name 'lxqt.bak-*' -type d | sort | tail -1)"
+    if [ -n "$lxqt_bak" ]; then
+        mv "$lxqt_bak" "$lxqt_cfg"
+        note "LXQt settings restored from ${lxqt_bak/#$HOME/\~} (panel, shortcuts)"
+    fi
+    lxqt_restored=yes
+    # In the desktop, restart the panel and the shortcut daemon so they load
+    # the restored files (lxqt-session restarts modules that get killed).
+    # Neither saves its settings on the way out.
+    pkill -u "$USER" -x lxqt-panel || true
+    pkill -u "$USER" -x lxqt-globalkeysd || true
+fi
+if [ -d "$repo/lxqt" ]; then
+    mv "$repo/lxqt" "$HOME/.config/lxqt.from-repo-$(date +%Y%m%d%H%M%S)"
+    note "moved LXQt's files out of the repo to ~/.config/lxqt.from-repo-*"
+fi
 link "$repo/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 link "$repo/claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"
 link "$repo/claude/statusline.sh" "$HOME/.claude/statusline.sh"
@@ -513,32 +537,32 @@ step "Look: devenv theme (LXQt, windows, GTK, icons, wallpaper)"
 # One dark, minimal look on every machine: the Ardósia palette (background
 # #15151b, surface #1e1e27, line #2b2b37, text #e7e6ef, lavender #9d8cff),
 # Inter, Papirus-Dark icons, the Breeze cursor. The parts:
-# - LXQt (panel, menu, notifications, runner): lxqt/theme, linked as the
+# - LXQt (panel, menu, notifications, runner): desktop/theme, linked as the
 #   "devenv" LXQt theme;
 # - Qt apps: Fusion with the palette, in ~/.config/lxqt/lxqt.conf;
-# - window borders (xfwm4): drawn by lxqt/make-xfwm4-theme.py at this
+# - window borders (xfwm4): drawn by desktop/make-xfwm4-theme.py at this
 #   machine's scale (SCREEN_DPI / 96), since xfwm4 doesn't scale themes;
 # - GTK: Adwaita-dark; GTK 4 / libadwaita apps also get the palette;
-# - wallpaper: lxqt/make-wallpaper.py.
+# - wallpaper: desktop/make-wallpaper.py.
 # Generated files are redone when their generator changes.
 apt_install papirus-icon-theme breeze-cursor-theme python3-pil xfconf
-link "$repo/lxqt/theme" "$HOME/.local/share/lxqt/themes/devenv"
+link "$repo/desktop/theme" "$HOME/.local/share/desktop/themes/devenv"
 # LC_ALL=C: with Brazilian formats (LC_NUMERIC=pt_BR) awk prints 1,75.
 look_scale="$(LC_ALL=C awk -v d="${SCREEN_DPI:-96}" 'BEGIN { printf "%g", d / 96 }')"
 gen_id() { printf '%s scale=%s' "$(sha1sum "$1" | cut -c1-12)" "$look_scale"; }
 xfwm_dir="$HOME/.local/share/themes/devenv/xfwm4"
-xfwm_id="$(gen_id "$repo/lxqt/make-xfwm4-theme.py")"
+xfwm_id="$(gen_id "$repo/desktop/make-xfwm4-theme.py")"
 if [ "$(cat "$xfwm_dir/.devenv-id" 2>/dev/null)" != "$xfwm_id" ]; then
     rm -rf "$xfwm_dir"
-    python3 -I "$repo/lxqt/make-xfwm4-theme.py" "$look_scale" "$xfwm_dir" >/dev/null
+    python3 -I "$repo/desktop/make-xfwm4-theme.py" "$look_scale" "$xfwm_dir" >/dev/null
     printf '%s\n' "$xfwm_id" > "$xfwm_dir/.devenv-id"
     note "window borders: devenv xfwm4 theme at scale $look_scale"
 fi
 wallpaper="$HOME/.local/share/backgrounds/devenv.png"
-wall_id="$(sha1sum "$repo/lxqt/make-wallpaper.py" | cut -c1-12)"
+wall_id="$(sha1sum "$repo/desktop/make-wallpaper.py" | cut -c1-12)"
 if [ "$(cat "$wallpaper.id" 2>/dev/null)" != "$wall_id" ]; then
     mkdir -p "$(dirname "$wallpaper")"
-    python3 -I "$repo/lxqt/make-wallpaper.py" "$wallpaper" >/dev/null
+    python3 -I "$repo/desktop/make-wallpaper.py" "$wallpaper" >/dev/null
     printf '%s\n' "$wall_id" > "$wallpaper.id"
     wallpaper_changed=yes
 fi
@@ -548,7 +572,7 @@ if [ -d /usr/share/sddm/themes/devenv ] && ! sudo cmp -s "$wallpaper" /usr/share
     sudo install -m 644 "$wallpaper" /usr/share/sddm/themes/devenv/background.png
     note "login screen: the desktop wallpaper"
 fi
-ini() { python3 -I "$repo/lxqt/ini-set.py" "$@"; }
+ini() { python3 -I "$repo/desktop/ini-set.py" "$@"; }
 if ini "$HOME/.config/lxqt/lxqt.conf" \
     General theme devenv General icon_theme Papirus-Dark General icon_follow_color_scheme true \
     Qt style Fusion \
@@ -572,9 +596,9 @@ for v in 3.0 4.0; do
         Settings gtk-icon-theme-name Papirus-Dark Settings gtk-font-name 'Inter 10' \
         Settings gtk-cursor-theme-name breeze_cursors Settings gtk-cursor-theme-size "$cursor_size" || true
 done
-if ! cmp -s "$repo/lxqt/gtk-4.0.css" "$HOME/.config/gtk-4.0/gtk.css"; then
+if ! cmp -s "$repo/desktop/gtk-4.0.css" "$HOME/.config/gtk-4.0/gtk.css"; then
     [ -e "$HOME/.config/gtk-4.0/gtk.css" ] && mv "$HOME/.config/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css.bak-$(date +%Y%m%d%H%M%S)"
-    cp "$repo/lxqt/gtk-4.0.css" "$HOME/.config/gtk-4.0/gtk.css"
+    cp "$repo/desktop/gtk-4.0.css" "$HOME/.config/gtk-4.0/gtk.css"
     note "GTK 4 apps: Ardósia palette"
 fi
 # xfwm4 and the desktop read their settings from running daemons, so these
@@ -829,6 +853,7 @@ for g in sudo docker video; do
 done
 [ "${session_changed:-}" = yes ] && reasons+=("locale and keyboard")
 [ "${shell_changed:-}" = yes ] && reasons+=("default shell zsh")
+[ "${lxqt_restored:-}" = yes ] && reasons+=("restored LXQt settings")
 [ "${sound_fw_changed:-}" = yes ] && reasons+=("sound firmware")
 [ "${mok_imported:-}" = yes ] && reasons+=("Secure Boot key: on the blue MOK screen pick Enroll MOK -> Continue -> type the password")
 
