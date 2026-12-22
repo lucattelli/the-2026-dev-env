@@ -4,13 +4,15 @@ import QtQuick
 
 Rectangle {
     id: root
-    color: config.backgroundColor || "#24323d"
+    color: config.backgroundColor || "#15151b"
 
-    // Ceratopsian's palette: light blue-grey tints over its dark slate.
-    readonly property color textColor: "#eef3f6"
-    readonly property color mutedColor: "#a8c2d1"
-    readonly property color fieldColor: Qt.rgba(1, 1, 1, 0.10)
-    readonly property color lineColor: Qt.rgba(1, 1, 1, 0.22)
+    // The desktop's Ardósia palette (lxqt/theme): lavender only on focus
+    // and the sign-in button.
+    readonly property color textColor: "#e7e6ef"
+    readonly property color mutedColor: "#9c9aae"
+    readonly property color fieldColor: "#1e1e27"
+    readonly property color lineColor: "#2b2b37"
+    readonly property color accentColor: "#9d8cff"
     readonly property color errorColor: "#f2b8b5"
     readonly property string fontFamily: config.font || "Inter"
 
@@ -74,8 +76,8 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0.08, 0.11, 0.14, 0.35) }
-            GradientStop { position: 0.6; color: Qt.rgba(0.08, 0.11, 0.14, 0.0) }
+            GradientStop { position: 0.0; color: Qt.rgba(0.08, 0.08, 0.11, 0.25) }
+            GradientStop { position: 0.6; color: Qt.rgba(0.08, 0.08, 0.11, 0.0) }
         }
     }
 
@@ -117,7 +119,7 @@ Rectangle {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 84; height: 84; radius: 42
-            color: Qt.rgba(1, 1, 1, 0.12)
+            color: root.fieldColor
             border.color: root.lineColor
             border.width: 1
             Text {
@@ -154,7 +156,7 @@ Rectangle {
                 radius: height / 2
                 color: root.fieldColor
                 border.width: 1
-                border.color: password.activeFocus ? root.mutedColor : root.lineColor
+                border.color: password.activeFocus ? root.accentColor : root.lineColor
             }
             TextInput {
                 id: password
@@ -166,7 +168,7 @@ Rectangle {
                 echoMode: TextInput.Password
                 passwordCharacter: "\u2022"
                 color: root.textColor
-                selectionColor: root.mutedColor
+                selectionColor: root.accentColor
                 font.family: root.fontFamily
                 font.pixelSize: 18
                 font.letterSpacing: 2
@@ -191,13 +193,13 @@ Rectangle {
                 anchors.right: parent.right
                 anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
-                color: goArea.containsMouse ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.16)
+                color: goArea.containsMouse ? "#b4a8ff" : root.accentColor
                 Canvas {
                     anchors.fill: parent
                     onPaint: {
                         var c = getContext("2d")
                         c.reset()
-                        c.strokeStyle = "#eef3f6"
+                        c.strokeStyle = "#15151b"
                         c.lineWidth = 2
                         c.lineCap = "round"
                         c.lineJoin = "round"

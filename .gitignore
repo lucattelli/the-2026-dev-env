@@ -6,3 +6,4 @@ lxqt/lxqt-config-monitor/
 tmux/plugins/
 # Python bytecode
 __pycache__/
+sddm/devenv/background.png

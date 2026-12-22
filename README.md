@@ -201,11 +201,12 @@ Set by `devenv-setup` on every machine:
 - HiDPI screens: a profile can set `SCREEN_DPI` (XPS: 144, i.e. 150%; T1g: 168, i.e. 175%); the
   setup writes `Xft.dpi` to `~/.Xresources`, and the same scale for the
   login screen to `/etc/sddm.conf.d/devenv-hidpi.conf`. X11 assumes 96 otherwise.
-- Login screen: the repo's own SDDM theme, `sddm/devenv`. It shows
-  Debian's login background (from `desktop-base`, so it follows the
-  release's artwork), a clock, the user and a password field, with the
-  session and Suspend / Restart / Shut down at the bottom. Text in Inter
-  (`fonts-inter`). The setup copies it to `/usr/share/sddm/themes/devenv`
+- Login screen: the repo's own SDDM theme, `sddm/devenv`, in the
+  desktop's Ardósia palette (see Desktop look below). It shows the desktop
+  wallpaper, a clock, the user and a password field with a lavender sign-in
+  button, and the session and Suspend / Restart / Shut down at the bottom.
+  Text in Inter (`fonts-inter`). The wallpaper is copied next to the theme
+  as `background.png`. The setup copies it to `/usr/share/sddm/themes/devenv`
   (the `sddm` user can't read the home directory) and selects it in
   `/etc/sddm.conf.d/devenv-theme.conf`. Try a change without logging out:
   `sddm-greeter-qt6 --test-mode --theme ~/the-2026-dev-env/sddm/devenv`.
