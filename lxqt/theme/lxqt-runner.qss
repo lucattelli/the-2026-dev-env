@@ -1,0 +1,174 @@
+/*
+ * Panel
+ */
+#panel {
+    background: #1e1e27;
+    border: 1px solid #2b2b37;
+}
+
+/*
+ * Buttons
+ */
+QToolButton::menu-indicator {
+    image: none;
+}
+
+#closeButton {
+    qproperty-icon: url(lxqt-runner/close.svg);
+    margin: 2px;
+}
+
+#closeButton:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#actionButton {
+    qproperty-icon: url(lxqt-runner/down-arrow.svg);
+    color: rgba(41, 41, 41, 0%);
+    margin: 2px;
+}
+
+#actionButton:hover {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+#actionButton:pressed {
+    border: 1px solid #2b2b37;
+    background: rgba(231, 230, 239, 8%);
+}
+
+/*
+ *Search line-edit
+ */
+#commandEd {
+    background: #15151b;
+    border: 2px solid #15151b;
+    border-radius: 3px;
+    padding: 6px;
+    margin-bottom: 1px;
+    color: #e7e6ef;
+    selection-color: #e7e6ef;
+    selection-background-color: rgba(157, 140, 255, 22%);
+}
+
+/*
+ *Search results list
+ */
+#commandList {
+    border: none;
+    background: #15151b;
+    alternate-background-color: #15151b;
+    color: #e7e6ef;
+    selection-background-color: #9d8cff;
+    selection-color: #e7e6ef;
+}
+
+#commandList::item {
+    background: #15151b;
+    color: #e7e6ef;
+}
+
+#commandList::item:alternate {
+    background: #15151b;
+    color: #e7e6ef;
+}
+
+#commandList::item:hover {
+    background: rgba(157, 140, 255, 22%);
+    color: #e7e6ef;
+}
+
+#commandList::item:selected {
+    background: rgba(157, 140, 255, 22%);
+    color: #e7e6ef;
+}
+
+/*
+ * Menu
+ */
+QMenu {
+    margin: 0px;
+    padding: 2px;
+    border: 1px solid #2b2b37;
+    border-bottom-color: #15151b;
+    border-right-color: #15151b;
+    background: #15151b;
+/*  qproperty-icon: url(mainmenu.svg); */
+    color: #e7e6ef;
+}
+
+QMenu::icon {
+    background-color: transparent;
+    border: 20px;
+}
+
+QMenu QToolButton {
+    background-color: #2b2b37;
+    padding: 5px;
+    border: none;
+    color: #e7e6ef;
+    font: bold italic;
+}
+
+QMenu::item {
+    border: 10px solid transparent;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-right-width: 5px;
+    padding: 6px 40px 6px 24px;
+    background: transparent;
+    color: #e7e6ef;
+}
+
+QMenu::item:selected {
+    border: 10px solid rgba(157, 140, 255, 22%);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-right-width: 5px;
+    background: rgba(157, 140, 255, 22%);
+    color: #e7e6ef;
+}
+
+QMenu::item:selected:disabled {
+    background-color: palette(text);
+}
+
+QMenu::item:disabled {
+    color: #9c9aae;
+}
+
+QMenu::right-arrow {
+    image: url(arrow-right.svg);
+}
+
+QMenu::indicator {
+    width: 13px;
+    height: 13px;
+}
+
+QMenu::indicator:non-exclusive:unchecked {
+    image: url(unchecked.svg);
+}
+
+QMenu::indicator:non-exclusive:checked {
+    image: url(checked.svg);
+}
+
+/* devenv: one surface, rounded, lavender only on the selection */
+#panel {
+    background: #1e1e27;
+    border: 1px solid #2b2b37;
+    border-radius: 10px;
+}
+
+#commandEd {
+    border: 1px solid #2b2b37;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+#commandEd:focus {
+    border-color: #9d8cff;
+}

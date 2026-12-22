@@ -1,0 +1,38 @@
+Notification {
+    color: #e7e6ef;
+    border: 1px solid #2b2b37;
+    background: #1e1e27;
+    margin: 0px;
+}
+
+QLabel {
+    color: #e7e6ef;
+}
+
+#closeButton {
+    border: none;
+    padding: 2px;
+    qproperty-icon: url(lxqt-notificationd/cancel.svg);
+}
+
+#closeButton:hover {
+    border: 1px solid #2b2b37;
+    padding: 2px;
+    background: rgba(231, 230, 239, 8%);
+    qproperty-icon: url(lxqt-notificationd/cancel.svg);
+}
+
+#appLabel {
+    font-weight: bold;
+}
+
+/* devenv: rounded card, softer close button */
+Notification {
+    border-radius: 10px;
+    padding: 4px;
+}
+
+#closeButton:hover {
+    border: none;
+    border-radius: 6px;
+}

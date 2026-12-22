@@ -1,0 +1,21 @@
+/* devenv: the Ardósia palette for GTK 4 / libadwaita apps (copied to
+ * ~/.config/gtk-4.0/gtk.css by devenv-setup). GTK 3 apps get Adwaita-dark,
+ * whose colors are built in and can't be overridden this way. */
+@define-color accent_color #b4a8ff;
+@define-color accent_bg_color #9d8cff;
+@define-color accent_fg_color #15151b;
+@define-color window_bg_color #1e1e27;
+@define-color window_fg_color #e7e6ef;
+@define-color view_bg_color #15151b;
+@define-color view_fg_color #e7e6ef;
+@define-color headerbar_bg_color #1e1e27;
+@define-color headerbar_fg_color #e7e6ef;
+@define-color headerbar_border_color #2b2b37;
+@define-color sidebar_bg_color #1e1e27;
+@define-color sidebar_fg_color #e7e6ef;
+@define-color card_bg_color #23232d;
+@define-color card_fg_color #e7e6ef;
+@define-color popover_bg_color #1e1e27;
+@define-color popover_fg_color #e7e6ef;
+@define-color dialog_bg_color #1e1e27;
+@define-color dialog_fg_color #e7e6ef;

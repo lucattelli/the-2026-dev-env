@@ -507,6 +507,88 @@ if [ "$(getent passwd "$USER" | cut -d: -f7)" != /usr/bin/zsh ]; then
     shell_changed=yes
 fi
 
+step "Look: devenv theme (LXQt, windows, GTK, icons, wallpaper)"
+# One dark, minimal look on every machine: the Ardósia palette (background
+# #15151b, surface #1e1e27, line #2b2b37, text #e7e6ef, lavender #9d8cff),
+# Inter, Papirus-Dark icons, the Breeze cursor. The parts:
+# - LXQt (panel, menu, notifications, runner): lxqt/theme, linked as the
+#   "devenv" LXQt theme;
+# - Qt apps: Fusion with the palette, in ~/.config/lxqt/lxqt.conf;
+# - window borders (xfwm4): drawn by lxqt/make-xfwm4-theme.py at this
+#   machine's scale (SCREEN_DPI / 96), since xfwm4 doesn't scale themes;
+# - GTK: Adwaita-dark; GTK 4 / libadwaita apps also get the palette;
+# - wallpaper: lxqt/make-wallpaper.py.
+# Generated files are redone when their generator changes.
+apt_install papirus-icon-theme breeze-cursor-theme python3-pil xfconf
+link "$repo/lxqt/theme" "$HOME/.local/share/lxqt/themes/devenv"
+look_scale="$(awk -v d="${SCREEN_DPI:-96}" 'BEGIN { printf "%g", d / 96 }')"
+gen_id() { printf '%s scale=%s' "$(sha1sum "$1" | cut -c1-12)" "$look_scale"; }
+xfwm_dir="$HOME/.local/share/themes/devenv/xfwm4"
+xfwm_id="$(gen_id "$repo/lxqt/make-xfwm4-theme.py")"
+if [ "$(cat "$xfwm_dir/.devenv-id" 2>/dev/null)" != "$xfwm_id" ]; then
+    rm -rf "$xfwm_dir"
+    python3 -I "$repo/lxqt/make-xfwm4-theme.py" "$look_scale" "$xfwm_dir" >/dev/null
+    printf '%s\n' "$xfwm_id" > "$xfwm_dir/.devenv-id"
+    note "window borders: devenv xfwm4 theme at scale $look_scale"
+fi
+wallpaper="$HOME/.local/share/backgrounds/devenv.png"
+wall_id="$(sha1sum "$repo/lxqt/make-wallpaper.py" | cut -c1-12)"
+if [ "$(cat "$wallpaper.id" 2>/dev/null)" != "$wall_id" ]; then
+    mkdir -p "$(dirname "$wallpaper")"
+    python3 -I "$repo/lxqt/make-wallpaper.py" "$wallpaper" >/dev/null
+    printf '%s\n' "$wall_id" > "$wallpaper.id"
+    wallpaper_changed=yes
+fi
+ini() { python3 -I "$repo/lxqt/ini-set.py" "$@"; }
+if ini "$HOME/.config/lxqt/lxqt.conf" \
+    General theme devenv General icon_theme Papirus-Dark General icon_follow_color_scheme true \
+    Qt style Fusion \
+    Qt font '"Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"' \
+    Qt fixedFont '"JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"' \
+    Palette window_color '#1e1e27' Palette base_color '#15151b' Palette highlight_color '#9d8cff' \
+    Palette window_text_color '#e7e6ef' Palette text_color '#e7e6ef' \
+    Palette highlighted_text_color '#15151b' Palette link_color '#b4a8ff' \
+    Palette link_visited_color '#9c9aae' Palette tooltip_base_color '#2b2b37' \
+    Palette tooltip_text_color '#e7e6ef'
+then note "LXQt and Qt apps: devenv theme, Fusion, Ardósia palette, Inter, Papirus-Dark"; fi
+cursor_size="$(awk -v s="$look_scale" 'BEGIN { n = 24 * s; split("24 30 36 48", c, " "); b = c[1]
+    for (i in c) if ((c[i] - n) ^ 2 < (b - n) ^ 2) b = c[i]; print b }')"
+if ini "$HOME/.config/lxqt/session.conf" Mouse cursor_theme breeze_cursors Mouse cursor_size "$cursor_size"; then
+    note "cursor: Breeze, size $cursor_size (from the next login)"
+fi
+ini "$HOME/.icons/default/index.theme" "Icon Theme" Inherits breeze_cursors || true
+for v in 3.0 4.0; do
+    ini "$HOME/.config/gtk-$v/settings.ini" \
+        Settings gtk-theme-name Adwaita-dark Settings gtk-application-prefer-dark-theme 1 \
+        Settings gtk-icon-theme-name Papirus-Dark Settings gtk-font-name 'Inter 10' \
+        Settings gtk-cursor-theme-name breeze_cursors Settings gtk-cursor-theme-size "$cursor_size" || true
+done
+if ! cmp -s "$repo/lxqt/gtk-4.0.css" "$HOME/.config/gtk-4.0/gtk.css"; then
+    [ -e "$HOME/.config/gtk-4.0/gtk.css" ] && mv "$HOME/.config/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css.bak-$(date +%Y%m%d%H%M%S)"
+    cp "$repo/lxqt/gtk-4.0.css" "$HOME/.config/gtk-4.0/gtk.css"
+    note "GTK 4 apps: Ardósia palette"
+fi
+# xfwm4 and the desktop read their settings from running daemons, so these
+# need the desktop session (from a text console they're left for later).
+if xfconf-query -c xfwm4 -l >/dev/null 2>&1; then
+    xfset() { xfconf-query -c xfwm4 -p "$1" -n -t "$2" -s "$3"; }
+    xfset /general/theme string devenv
+    xfset /general/title_font string "Inter Medium 10"
+    xfset /general/title_alignment string center
+    xfset /general/button_layout string "|HMC"
+else
+    later "In the desktop, run devenv-setup again to apply the window borders (xfwm4)."
+fi
+pcm="$HOME/.config/pcmanfm-qt/lxqt/settings.conf"
+if pgrep -u "$USER" -x pcmanfm-qt >/dev/null && [ -n "${DISPLAY:-}" ]; then
+    if [ "${wallpaper_changed:-}" = yes ] || ! grep -qxF "Wallpaper=$wallpaper" "$pcm" 2>/dev/null; then
+        pcmanfm-qt --set-wallpaper="$wallpaper" --wallpaper-mode=zoom
+        note "wallpaper: devenv"
+    fi
+elif ini "$pcm" Desktop Wallpaper "$wallpaper" Desktop WallpaperMode zoom Desktop BgColor '#15151b'; then
+    note "wallpaper: devenv (from the next login)"
+fi
+
 step "Tools pinned in mise/config.toml"
 # Node first: the npm: tools (Codex, Bitwarden CLI) install with its npm
 # (settings.npm in mise/config.toml), which must be on PATH for that.
