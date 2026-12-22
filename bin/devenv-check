@@ -133,6 +133,8 @@ for c in git rg fdfind fzf batcat tmux jq xclip mise uv rustup cargo rust-analyz
     check "$c" 'command -v "$c"'
 done
 check "mise tools all installed" 'command -v mise && ! mise ls --missing 2>/dev/null | grep -q .'
+check "Android SDK packages (devenv-android)" '[ -z "$("$repo/bin/devenv-android" --missing)" ]'
+check "Android phones over USB (udev rules)" 'dpkg -s android-udev-rules'
 [ "$LOCAL_AI" = yes ] && check "llm" 'command -v llm'
 
 section "Dotfiles"

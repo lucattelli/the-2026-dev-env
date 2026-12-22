@@ -1,0 +1,97 @@
+#!/bin/bash
+# Android SDK for mobile apps (React Native / Expo), in $ANDROID_HOME:
+# ~/Library/Android/sdk on macOS, ~/Android/Sdk on Debian (Android Studio's
+# defaults; zsh/zshrc exports it). devenv-setup runs this on every machine.
+#
+# Google's licence is yours to accept, so this asks, the first time only.
+# It can't be left to sdkmanager: from build 17093898 on, it records the
+# licence as accepted without asking.
+#
+# Java for sdkmanager is mise's global one. Projects pin the JDK they build
+# with in their own mise.toml (React Native 0.88: temurin-17).
+#
+# Written for macOS's bash 3.2 too.
+#
+# Usage: devenv-android            install what's missing
+#        devenv-android --missing  list what's missing (changes nothing)
+#        devenv-android --update   update what's installed (devenv-update)
+set -euo pipefail
+
+# The versions React Native 0.88 asks for, in its
+# node_modules/react-native/gradle/libs.versions.toml (compileSdk,
+# buildTools, ndkVersion). When a project moves on, add the new ones here.
+packages="platform-tools platforms;android-37.0 build-tools;37.0.0
+    ndk;27.1.12297006 cmake;3.22.1"
+
+# Debian: Google's command-line tools (sdkmanager), checked against this
+# SHA-256. On macOS they are the Homebrew cask android-commandlinetools;
+# this is the same build. Newer ones only wrap the "android" CLI, which they
+# download when run and which sends usage data to Google.
+tools_build=15859902
+tools_sha256=4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583
+
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+if [ "$(uname)" = Darwin ]; then
+    sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+    sdkmanager=/opt/homebrew/bin/sdkmanager
+else
+    sdk="${ANDROID_HOME:-$HOME/Android/Sdk}"
+    sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+fi
+
+# A package's folder is its name with / for ;. sdkmanager writes package.xml
+# there last, so a download cut short counts as missing.
+missing() {
+    local p
+    for p in $packages; do
+        [ -f "$sdk/$(echo "$p" | tr ';' /)/package.xml" ] || echo "$p"
+    done
+}
+# From the repo, so a project's mise.toml in the current folder isn't used.
+run_sdkmanager() {
+    (cd "$repo" && "$HOME/.local/bin/mise" exec java -- "$sdkmanager" --sdk_root="$sdk" "$@")
+}
+
+case "${1:-}" in
+    --missing) missing; exit ;;
+    --update)
+        [ -x "$sdkmanager" ] || { echo "No sdkmanager; run devenv-android first." >&2; exit 1; }
+        run_sdkmanager --update
+        exit ;;
+    '') ;;
+    *) echo "usage: devenv-android [--missing | --update]" >&2; exit 2 ;;
+esac
+
+todo="$(missing)"
+[ -n "$todo" ] || exit 0
+
+if [ ! -f "$sdk/licenses/android-sdk-license" ]; then
+    echo "    The Android SDK License Agreement: https://developer.android.com/studio/terms"
+    read -rp "    Do you accept it? [y/N] " answer || answer=
+    [[ "$answer" =~ ^[Yy] ]] || { echo "Android SDK: licence not accepted, nothing installed." >&2; exit 1; }
+fi
+
+if [ ! -x "$sdkmanager" ]; then
+    if [ "$(uname)" = Darwin ]; then
+        /opt/homebrew/bin/brew install --cask android-commandlinetools
+    else
+        tmp="$(mktemp -d)"
+        trap 'rm -rf "$tmp"' EXIT
+        curl -fsSL -o "$tmp/tools.zip" \
+            "https://dl.google.com/android/repository/commandlinetools-linux-${tools_build}_latest.zip"
+        echo "$tools_sha256  $tmp/tools.zip" | sha256sum -c --quiet
+        unzip -q "$tmp/tools.zip" -d "$tmp"
+        mkdir -p "$sdk/cmdline-tools"
+        rm -rf "$sdk/cmdline-tools/latest"
+        mv "$tmp/cmdline-tools" "$sdk/cmdline-tools/latest"
+    fi
+fi
+
+echo "    installing into ${sdk/#$HOME/\~} (about 3 GB in all):" $todo
+mkdir -p "$sdk"
+# 'yes': accepted above; every package here is under that one licence.
+# shellcheck disable=SC2086
+yes | run_sdkmanager $todo || true
+# Its exit status says little; look on disk.
+todo="$(missing)"
+[ -z "$todo" ] || { echo "Android SDK: still missing:" $todo >&2; exit 1; }

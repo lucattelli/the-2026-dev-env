@@ -82,6 +82,13 @@ if has mise; then
     mise upgrade
 fi
 
+# After mise: sdkmanager runs on its Java. Skipped until devenv-setup has
+# installed the whole SDK. Not fatal, like the plugins below.
+if [ -z "$("$repo/bin/devenv-android" --missing)" ]; then
+    step "Android SDK"
+    "$repo/bin/devenv-android" --update || echo "    failed; the rest goes on"
+fi
+
 if has uv; then
     step "uv"
     uv self update

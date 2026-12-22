@@ -16,6 +16,17 @@ if [ -n "${HOMEBREW_PREFIX:-}" ]; then
     done
 fi
 
+# Android SDK (devenv-android), in Android Studio's default place. Its adb
+# comes first, so the shell and the builds use the same one.
+if [[ "$OSTYPE" == darwin* ]]; then
+    export ANDROID_HOME="$HOME/Library/Android/sdk"
+else
+    export ANDROID_HOME="$HOME/Android/Sdk"
+fi
+for _p in cmdline-tools/latest/bin platform-tools; do
+    [ -d "$ANDROID_HOME/$_p" ] && path=("$ANDROID_HOME/$_p" $path)
+done
+
 export EDITOR=nvim VISUAL=nvim
 
 # History: large, shared between open terminals, no duplicates.
@@ -85,4 +96,4 @@ for _d in /usr/share /opt/homebrew/share; do
     [ -f "$_d/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] &&
         source "$_d/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 done
-unset _d _fd _omz _g
+unset _d _fd _omz _g _p

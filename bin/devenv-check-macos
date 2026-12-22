@@ -57,6 +57,7 @@ for c in rg fd fzf bat tmux jq mise uv rustup cargo rust-analyzer nvim starship 
     check "$c" 'command -v "$c"'
 done
 check "mise tools all installed" '! mise ls --missing 2>/dev/null | grep -q .'
+check "Android SDK packages (devenv-android)" '[ -z "$("$repo/bin/devenv-android" --missing)" ]'
 check "no hand-installed Neovim or Node left" '[ ! -e ~/.neovim ] && [ ! -e ~/.local/bin/node ]'
 
 section "Dotfiles"
