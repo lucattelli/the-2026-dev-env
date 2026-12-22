@@ -218,6 +218,10 @@ for f in go openjdk; do
 done
 retire "$HOME/.config/browser-harness"
 
+step "Android SDK"
+"$repo/bin/devenv-android" ||
+    later "Android SDK: run devenv-android (it asks you to accept Google's licence)."
+
 step "Git"
 mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
 # The passphrase goes to the agent and the macOS Keychain: asked once.

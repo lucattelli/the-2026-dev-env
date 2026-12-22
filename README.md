@@ -390,6 +390,7 @@ the user's home, independent of the system.
 
 - **mise** handles Neovim, Node, Go and the other versions pinned in
   `mise/config.toml` (installed in step 4).
+- **devenv-android** handles the Android SDK (see [below](#android-sdk)).
 - **uv** handles Python:
 
   ```sh
@@ -403,6 +404,31 @@ the user's home, independent of the system.
   source ~/.cargo/env
   rustup component add rust-analyzer
   ```
+
+### Android SDK
+
+For mobile apps (React Native / Expo). `devenv-setup` runs
+`devenv-android` on every machine; it installs what's missing (about 3 GB):
+
+- `platform-tools` (`adb`), the platform, the build tools, the NDK and
+  CMake, in the versions React Native 0.88 asks for. The list is at the top
+  of `bin/devenv-android`; when a project needs other versions, add them
+  there.
+- Into Android Studio's default folder: `~/Android/Sdk` on Debian,
+  `~/Library/Android/sdk` on macOS. The zsh config exports it as
+  `ANDROID_HOME` and puts `adb` on `PATH`.
+- `sdkmanager` comes from Google's command-line tools (pinned and checked by
+  SHA-256) on Debian, and from the Homebrew cask `android-commandlinetools`
+  on macOS.
+- The first time, it asks you to accept Google's SDK licence. If you
+  decline, nothing is installed, and the setup goes on and lists
+  `devenv-android` as a step left to do.
+- On Debian, `android-udev-rules` lets `adb` reach a phone over USB without
+  root.
+
+No Android Studio and no emulator: apps run on a real phone. The JDK for the
+builds isn't here either: each project pins its own in `mise.toml` (React
+Native 0.88 needs `java = "temurin-17"`); `sdkmanager` runs on the global one.
 
 ## 4. Dotfiles
 
@@ -1099,17 +1125,19 @@ in order, and stops at the first error:
    (macOS: Homebrew `update`, `upgrade`, `cleanup`)
 3. Flatpak
 4. mise itself and its tools, within their pinned ranges
-5. uv itself and uv tools (`llm`)
-6. Claude Code plugins from the `brl` marketplace (they also auto-update
+5. Android SDK packages, within their pinned versions (`platform-tools`
+   follows the latest)
+6. uv itself and uv tools (`llm`)
+7. Claude Code plugins from the `brl` marketplace (they also auto-update
    in the background during sessions)
-7. zsh git aliases (`git pull` of the Oh My Zsh clone)
-8. Rust (`rustup update`)
-9. tldr pages
-10. `devenv-setup`, when step 0 brought new commits, so new packages,
+8. zsh git aliases (`git pull` of the Oh My Zsh clone)
+9. Rust (`rustup update`)
+10. tldr pages
+11. `devenv-setup`, when step 0 brought new commits, so new packages,
     configs and host profile changes are applied in the same run.
     `devenv-update --setup` runs it even without new commits;
     `devenv-update --no-setup` skips it.
-11. `devenv-check`, showing only what isn't ok (FAIL and todo lines, by
+12. `devenv-check`, showing only what isn't ok (FAIL and todo lines, by
     section, plus the count). It doesn't fail the update.
 
 It asks for the sudo password once, keeps the APT and Flatpak
