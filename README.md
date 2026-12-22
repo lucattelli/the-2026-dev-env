@@ -15,7 +15,6 @@ claude/      global CLAUDE.md, status line and sandbox image for Claude Code
 bin/         helper scripts, added to PATH by the zsh config
 hermes/      scripts for Hermes Agent's cron jobs (mba), copied to ~hermes
 hosts/       per-machine hardware profiles used by devenv-setup
-lxqt/        LXQt settings (panel, shortcuts, power), linked as ~/.config/lxqt
 starship/    prompt config
 brl-stocks/  watchlist for brl-stocks, linked as ~/.config/brl-stocks
 sddm/        login screen theme (devenv), copied to /usr/share/sddm/themes
@@ -272,15 +271,13 @@ NVIDIA GPU with `prime-run <command>`.
 
 ### LXQt settings
 
-`~/.config/lxqt` is a link to `lxqt/` in this repo, so shortcuts, panel and
-power settings follow you between machines. Monitor layouts are per machine
-and ignored by git. To start versioning them from an existing machine:
-
-```sh
-mv ~/.config/lxqt ~/the-2026-dev-env/lxqt
-ln -s ~/the-2026-dev-env/lxqt ~/.config/lxqt
-git -C ~/the-2026-dev-env status   # review what to commit
-```
+`~/.config/lxqt` stays each machine's own: LXQt writes its panel, shortcut
+and power settings there. The repo sets what should be the same everywhere
+from outside: the shortcuts through `devenv-shortcuts`, the look through
+`devenv-setup` (see Desktop look). An earlier plan to version the whole
+directory here as `lxqt/` was dropped; the setup now repairs a machine
+where `~/.config/lxqt` still links into the repo, restoring the newest
+`~/.config/lxqt.bak-*`.
 
 If you only want the configs on a machine that is already set up, skip to
 [Dotfiles](#4-dotfiles).
