@@ -539,6 +539,12 @@ if [ "$(cat "$wallpaper.id" 2>/dev/null)" != "$wall_id" ]; then
     printf '%s\n' "$wall_id" > "$wallpaper.id"
     wallpaper_changed=yes
 fi
+# The login screen (sddm/devenv) shows the same wallpaper. The sddm user
+# can't read the home directory, so it gets a copy next to the theme.
+if [ -d /usr/share/sddm/themes/devenv ] && ! sudo cmp -s "$wallpaper" /usr/share/sddm/themes/devenv/background.png; then
+    sudo install -m 644 "$wallpaper" /usr/share/sddm/themes/devenv/background.png
+    note "login screen: the desktop wallpaper"
+fi
 ini() { python3 -I "$repo/lxqt/ini-set.py" "$@"; }
 if ini "$HOME/.config/lxqt/lxqt.conf" \
     General theme devenv General icon_theme Papirus-Dark General icon_follow_color_scheme true \
