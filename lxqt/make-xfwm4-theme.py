@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-scale = float(sys.argv[1])
+scale = float(sys.argv[1].replace(",", "."))  # tolerate a pt_BR decimal comma
 out = Path(sys.argv[2]).expanduser()
 out.mkdir(parents=True, exist_ok=True)
 

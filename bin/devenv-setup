@@ -456,7 +456,9 @@ fi
 # same scale on its own: the X server's DPI and Qt's scale for the greeter.
 sddm_hidpi=/etc/sddm.conf.d/devenv-hidpi.conf
 if [ -n "${SCREEN_DPI:-}" ]; then
-    scale="$(awk -v d="$SCREEN_DPI" 'BEGIN { printf "%g", d / 96 }')"
+    # LC_ALL=C: with Brazilian formats awk would print 1,75, and the comma
+    # would split GreeterEnvironment.
+    scale="$(LC_ALL=C awk -v d="$SCREEN_DPI" 'BEGIN { printf "%g", d / 96 }')"
     sudo install -d /etc/sddm.conf.d
     if write_root "$sddm_hidpi" << EOT
 # Written by devenv-setup from hosts/$host.sh (SCREEN_DPI).
@@ -521,7 +523,8 @@ step "Look: devenv theme (LXQt, windows, GTK, icons, wallpaper)"
 # Generated files are redone when their generator changes.
 apt_install papirus-icon-theme breeze-cursor-theme python3-pil xfconf
 link "$repo/lxqt/theme" "$HOME/.local/share/lxqt/themes/devenv"
-look_scale="$(awk -v d="${SCREEN_DPI:-96}" 'BEGIN { printf "%g", d / 96 }')"
+# LC_ALL=C: with Brazilian formats (LC_NUMERIC=pt_BR) awk prints 1,75.
+look_scale="$(LC_ALL=C awk -v d="${SCREEN_DPI:-96}" 'BEGIN { printf "%g", d / 96 }')"
 gen_id() { printf '%s scale=%s' "$(sha1sum "$1" | cut -c1-12)" "$look_scale"; }
 xfwm_dir="$HOME/.local/share/themes/devenv/xfwm4"
 xfwm_id="$(gen_id "$repo/lxqt/make-xfwm4-theme.py")"
@@ -557,7 +560,7 @@ if ini "$HOME/.config/lxqt/lxqt.conf" \
     Palette link_visited_color '#9c9aae' Palette tooltip_base_color '#2b2b37' \
     Palette tooltip_text_color '#e7e6ef'
 then note "LXQt and Qt apps: devenv theme, Fusion, Ardósia palette, Inter, Papirus-Dark"; fi
-cursor_size="$(awk -v s="$look_scale" 'BEGIN { n = 24 * s; split("24 30 36 48", c, " "); b = c[1]
+cursor_size="$(LC_ALL=C awk -v s="$look_scale" 'BEGIN { n = 24 * s; split("24 30 36 48", c, " "); b = c[1]
     for (i in c) if ((c[i] - n) ^ 2 < (b - n) ^ 2) b = c[i]; print b }')"
 if ini "$HOME/.config/lxqt/session.conf" Mouse cursor_theme breeze_cursors Mouse cursor_size "$cursor_size"; then
     note "cursor: Breeze, size $cursor_size (from the next login)"
