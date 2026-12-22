@@ -238,6 +238,12 @@ Set by `devenv-setup` on every machine:
   `alacritty.toml` imports.
 - A profile can override the keyboard with `KEYBOARD_MODEL`,
   `KEYBOARD_LAYOUT` and `KEYBOARD_VARIANT` (empty = the layout's default).
+- `MIDDLE_BUTTON=left` (T1g) makes the built-in touchpad's and TrackPoint's
+  middle button a left click (`/etc/X11/xorg.conf.d/40-devenv-middle-button.conf`),
+  so a stray press doesn't close windows from the taskbar (LXQt closes on
+  middle click) or paste. TrackPoint scrolling still works, and external
+  mice keep their middle button. To try a map without logging out:
+  `xinput set-button-map "<device>" 1 1 3` (names from `xinput list`).
   The Inspiron and the XPS have ABNT2 keyboards: `abnt2`, `br`, default variant.
 
 ## Machines

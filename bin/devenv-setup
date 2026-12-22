@@ -104,7 +104,7 @@ step "Base packages"
 apt_install build-essential git curl wget pkg-config libssl-dev ca-certificates \
     ripgrep fd-find fzf bat tmux jq htop xclip unzip \
     zsh zsh-autosuggestions zsh-syntax-highlighting \
-    fwupd unattended-upgrades timeshift flatpak rfkill blueman power-profiles-daemon \
+    fwupd unattended-upgrades timeshift flatpak rfkill blueman power-profiles-daemon xinput \
     alacritty fonts-jetbrains-mono fonts-inter libfuse2t64 android-udev-rules \
     libreoffice libreoffice-l10n-pt-br hunspell-pt-br \
     thunderbird thunderbird-l10n-pt-br firefox-esr firefox-esr-l10n-pt-br chromium chromium-l10n
@@ -325,6 +325,35 @@ EOT
 then
     sudo udevadm trigger --subsystem-match=input --action=change
     note "keyboard: $kb_layout ${kb_variant:-(default)} on $kb_model, applies from the next login"
+    session_changed=yes
+fi
+
+# Middle button on the built-in touchpad and TrackPoint (MIDDLE_BUTTON=left
+# in the profile): it acts as a left click, so a stray press between the
+# ThinkPad's buttons doesn't close windows from the taskbar or paste.
+# TrackPoint scrolling (hold the middle button and move) keeps working: it
+# is handled before the button map. External mice keep their middle button.
+middle_conf=/etc/X11/xorg.conf.d/40-devenv-middle-button.conf
+if [ "${MIDDLE_BUTTON:-middle}" = left ]; then
+    sudo install -d /etc/X11/xorg.conf.d
+    if write_root "$middle_conf" << 'EOT'
+# Written by devenv-setup (MIDDLE_BUTTON=left): the built-in touchpad's and
+# TrackPoint's middle button acts as a left click.
+Section "InputClass"
+    Identifier "devenv middle button as left: touchpad"
+    MatchIsTouchpad "on"
+    Option "ButtonMapping" "1 1 3"
+EndSection
+
+Section "InputClass"
+    Identifier "devenv middle button as left: TrackPoint"
+    MatchProduct "TrackPoint"
+    Option "ButtonMapping" "1 1 3"
+EndSection
+EOT
+    then note "middle button: acts as left on the touchpad and TrackPoint, from the next login"; session_changed=yes; fi
+elif [ -f "$middle_conf" ]; then
+    sudo rm -f "$middle_conf"
     session_changed=yes
 fi
 
@@ -855,7 +884,7 @@ for g in sudo docker video; do
         reasons+=("$g group"); break
     fi
 done
-[ "${session_changed:-}" = yes ] && reasons+=("locale and keyboard")
+[ "${session_changed:-}" = yes ] && reasons+=("locale, keyboard and pointer")
 [ "${shell_changed:-}" = yes ] && reasons+=("default shell zsh")
 [ "${lxqt_restored:-}" = yes ] && reasons+=("restored LXQt settings")
 [ "${sound_fw_changed:-}" = yes ] && reasons+=("sound firmware")

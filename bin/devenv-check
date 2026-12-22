@@ -146,6 +146,7 @@ declare -A targets=(
 for l in "${!targets[@]}"; do
     check "${l/#$HOME/\~} -> repo" '[ "$(readlink "$l")" = "$repo/${targets[$l]}" ]'
 done
+[ "${MIDDLE_BUTTON:-middle}" = left ] && check "middle button acts as left (touchpad, TrackPoint)" 'grep -q "ButtonMapping\" \"1 1 3" /etc/X11/xorg.conf.d/40-devenv-middle-button.conf'
 check "~/.config/lxqt is LXQt's own settings (not a link)" '[ -d ~/.config/lxqt ] && [ ! -L ~/.config/lxqt ]'
 check "~/.zshrc sources the repo zshrc" 'grep -qF "$repo/zsh/zshrc" ~/.zshrc'
 check "default shell is zsh" '[ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ]'
