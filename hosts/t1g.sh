@@ -26,3 +26,6 @@ SOF_BIN_SHA256=5f7bc30b2b5c1e6b0da55a33fc44e2b7f56ae9b06952edcde614f51ef6b943e1
 SCREEN_DPI=168
 # Alacritty doesn't grow enough with Xft.dpi alone; 8 elsewhere.
 TERMINAL_FONT_SIZE=12
+# The middle button between the TrackPoint buttons got pressed by accident
+# (closing windows from the taskbar): make it a left click.
+MIDDLE_BUTTON=left
