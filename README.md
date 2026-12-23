@@ -19,6 +19,7 @@ starship/    prompt config
 brl-stocks/  watchlist for brl-stocks, linked as ~/.config/brl-stocks
 sddm/        login screen theme (devenv), copied to /usr/share/sddm/themes
 desktop/     desktop theme (devenv): LXQt theme, xfwm4 and wallpaper generators
+fontconfig/  color emoji fallback, linked into ~/.config/fontconfig/conf.d
 x11/         XCompose (' + c = ç), linked as ~/.XCompose
 ```
 

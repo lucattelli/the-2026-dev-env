@@ -105,7 +105,7 @@ apt_install build-essential git curl wget pkg-config libssl-dev ca-certificates 
     ripgrep fd-find fzf bat tmux jq htop xclip unzip \
     zsh zsh-autosuggestions zsh-syntax-highlighting \
     fwupd unattended-upgrades timeshift flatpak rfkill blueman power-profiles-daemon xinput \
-    alacritty fonts-jetbrains-mono fonts-inter libfuse2t64 android-udev-rules \
+    alacritty fonts-jetbrains-mono fonts-inter fonts-noto-color-emoji libfuse2t64 android-udev-rules \
     libreoffice libreoffice-l10n-pt-br hunspell-pt-br \
     thunderbird thunderbird-l10n-pt-br firefox-esr firefox-esr-l10n-pt-br chromium chromium-l10n
 [ "$ZRAM" = yes ] && apt_install zram-tools
@@ -471,6 +471,12 @@ fi
 if [ -d "$repo/lxqt" ]; then
     mv "$repo/lxqt" "$HOME/.config/lxqt.from-repo-$(date +%Y%m%d%H%M%S)"
     note "moved LXQt's files out of the repo to ~/.config/lxqt.from-repo-*"
+fi
+# Color emoji (Noto) right after JetBrains Mono and Inter; otherwise
+# fontconfig falls back to DejaVu or FreeSans and draws them as flat symbols.
+if [ "$(readlink "$HOME/.config/fontconfig/conf.d/60-devenv-emoji.conf" 2>/dev/null)" != "$repo/fontconfig/60-devenv-emoji.conf" ]; then
+    link "$repo/fontconfig/60-devenv-emoji.conf" "$HOME/.config/fontconfig/conf.d/60-devenv-emoji.conf"
+    fc-cache -f >/dev/null 2>&1 || true
 fi
 link "$repo/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 link "$repo/claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"
