@@ -1,12 +1,14 @@
 #!/bin/bash
 # Claude Code status line:
-#   model | dir + git branch + lines +/- | context bar (threshold-colored, smooth Unicode) |
-#   weekly usage limit + reset | session cost | session duration
+#   model + plan | dir + git branch + lines +/- | context bar (threshold-colored, smooth Unicode) |
+#   5-hour and weekly usage limits + resets | session cost | session duration
 
 input=$(cat)
 
 model=$(echo "$input" | jq -r '.model.display_name')
 used=$(echo "$input" | jq -r '.context_window.used_percentage // 0')
+five_pct=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
+five_reset=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
 week_pct=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
 week_reset=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
 cost=$(echo "$input" | jq -r '.cost.total_cost_usd // empty')
@@ -20,8 +22,29 @@ SEP="${DIM} | ${RESET}"
 
 segments=()
 
-# --- Model ---
-segments+=("${BOLD}${MAGENTA}🧠 ${model}${RESET}")
+# --- Model + plan ---
+# The plan isn't in the status line JSON; it's in Claude Code's login
+# (subscriptionType and rateLimitTier, never the tokens): the credentials
+# file on Linux, the Keychain on macOS. Cached for 6 hours, so the Keychain
+# isn't asked on every refresh.
+plan_cache="${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline/plan"
+if [ -z "$(find "$plan_cache" -mmin -360 2>/dev/null)" ]; then
+  creds=$(cat "$HOME/.claude/.credentials.json" 2>/dev/null ||
+    security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null)
+  plan=$(printf '%s' "$creds" | jq -r '
+    .claudeAiOauth // empty |
+    (.subscriptionType // "") as $t | (.rateLimitTier // "") as $r |
+    if $t == "" then empty
+    else ($t | .[0:1] | ascii_upcase) + ($t | .[1:]) +
+      (if ($r | test("20x")) then " 20x" elif ($r | test("5x")) then " 5x" else "" end)
+    end' 2>/dev/null)
+  mkdir -p "$(dirname "$plan_cache")"
+  printf '%s' "$plan" > "$plan_cache"
+fi
+plan=$(cat "$plan_cache" 2>/dev/null)
+model_seg="${BOLD}${MAGENTA}🧠 ${model}${RESET}"
+[ -n "$plan" ] && model_seg="${model_seg} ${DIM}${plan}${RESET}"
+segments+=("$model_seg")
 
 # --- Directory + git branch + uncommitted changes in the repo ---
 # +added/-removed: tracked changes vs HEAD (staged and unstaged).
@@ -65,6 +88,21 @@ pad=$(( bar_width - full - (rem > 0 ? 1 : 0) ))
 for ((i = 0; i < pad; i++)); do bar="${bar}░"; done
 
 segments+=("${bar_color}${bar} ${used_int}%${RESET}")
+
+# --- 5-hour (session) usage limit with reset time ---
+if [ -n "$five_pct" ]; then
+  fp=$(printf '%.0f' "$five_pct")
+  if   [ "$fp" -lt 50 ]; then fc=$GREEN
+  elif [ "$fp" -lt 80 ]; then fc=$YELLOW
+  else                        fc=$RED
+  fi
+  seg="${fc}5h: ${fp}%${RESET}"
+  if [ -n "$five_reset" ]; then
+    reset_fmt=$(date -d "@$five_reset" '+%H:%M' 2>/dev/null || date -r "$five_reset" '+%H:%M')
+    seg="${seg}${DIM} (resets ${reset_fmt})${RESET}"
+  fi
+  segments+=("$seg")
+fi
 
 # --- Weekly usage limit with reset time ---
 if [ -n "$week_pct" ]; then
