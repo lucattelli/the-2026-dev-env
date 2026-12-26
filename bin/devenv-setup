@@ -67,6 +67,7 @@ if [ ! -f "$profile" ]; then
     echo "Set the hostname (sudo hostnamectl set-hostname <name>) or pass it: devenv-setup <name>"
     exit 1
 fi
+. "$repo/lan.sh"
 . "$profile"
 
 echo "Setting up '$host': kernel=$KERNEL gpu=$GPU hybrid=$HYBRID_GPU local_ai=$LOCAL_AI"
@@ -301,6 +302,22 @@ if [ -n "${PRINTER_MATCH:-}" ]; then
         if ! cupsctl | grep -qx '_share_printers=1' || ! cupsctl | grep -qx '_remote_any=1'; then
             sudo cupsctl --share-printers --remote-any
             note "CUPS: shares printers with the local network"
+        fi
+    fi
+fi
+
+if [ -z "${PRINTER_MATCH:-}" ] && [ -n "${LAN_PRINTER_URI:-}" ]; then
+    step "Printer: $LAN_PRINTER_NAME"
+    # The printer the mba shares (lan.sh), added by its URL. CUPS asks the
+    # mba what the printer can do (driverless), so this only works at home
+    # with the mba on; elsewhere it waits for the next run.
+    apt_install cups cups-client cups-filters
+    if ! lpstat -p "$LAN_PRINTER_QUEUE" >/dev/null 2>&1; then
+        if sudo lpadmin -p "$LAN_PRINTER_QUEUE" -E -v "$LAN_PRINTER_URI" -m everywhere -D "$LAN_PRINTER_NAME"; then
+            lpstat -d 2>/dev/null | grep -q 'system default destination:' || sudo lpadmin -d "$LAN_PRINTER_QUEUE"
+            note "printer: $LAN_PRINTER_QUEUE -> $LAN_PRINTER_URI"
+        else
+            later "Printer $LAN_PRINTER_NAME not reachable: at home, with the mba on, run devenv-setup again."
         fi
     fi
 fi

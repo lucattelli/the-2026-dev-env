@@ -15,6 +15,7 @@ host="${1:-$(hostname)}"
 profile="$repo/hosts/$host.sh"
 [ -f "$profile" ] || { echo "No profile for '$host' in $repo/hosts/"; exit 1; }
 KERNEL_PARAMS="" EXTRA_PACKAGES="" BACKPORTS_PACKAGES="" SOF_BIN_VERSION="" FIRMWARE_LINKS=""
+. "$repo/lan.sh"
 . "$profile"
 
 # Same PATH a new login shell gets, so this works from any terminal.
@@ -153,6 +154,9 @@ fi
 if [ -n "${PRINTER_MATCH:-}" ]; then
     check "printer queue ${PRINTER_QUEUE:-printer} shared" 'lpoptions -p "${PRINTER_QUEUE:-printer}" | grep -q "printer-is-shared=true"'
     check "CUPS shares printers with the network" 'cupsctl | grep -qx "_share_printers=1" && cupsctl | grep -qx "_remote_any=1"'
+fi
+if [ -z "${PRINTER_MATCH:-}" ] && [ -n "${LAN_PRINTER_URI:-}" ]; then
+    manual "printer $LAN_PRINTER_NAME (at home: devenv-setup adds it)" 'lpstat -p "$LAN_PRINTER_QUEUE"'
 fi
 [ "${TOUCHSCREEN:-on}" = off ] && check "touchscreen off" 'grep -q "Option \"Ignore\" \"on\"" /etc/X11/xorg.conf.d/40-devenv-touchscreen-off.conf'
 [ "${MIDDLE_BUTTON:-middle}" = left ] && check "middle button acts as left (touchpad, TrackPoint)" 'grep -q "ButtonMapping\" \"1 1 3" /etc/X11/xorg.conf.d/40-devenv-middle-button.conf'

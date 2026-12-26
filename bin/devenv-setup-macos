@@ -58,6 +58,7 @@ if [ ! -f "$profile" ] || ! grep -qx 'OS=macos' "$profile"; then
     exit 1
 fi
 LOCAL_AI=no DROPBOX=yes TERMINAL_FONT_SIZE=13
+. "$repo/lan.sh"
 . "$profile"
 [ "$(uname -m)" = arm64 ] || { echo "Apple Silicon only (Homebrew in /opt/homebrew)."; exit 1; }
 
@@ -134,6 +135,19 @@ if [ ! -d /Applications/Alacritty.app ]; then
     rm -rf "$tmp"
     xattr -cr /Applications/Alacritty.app
     note "Alacritty installed from ${url##*/}"
+fi
+
+if [ -n "${LAN_PRINTER_URI:-}" ]; then
+    step "Printer: $LAN_PRINTER_NAME"
+    # The printer the mba shares (lan.sh), added by its URL as an AirPrint
+    # (IPP Everywhere) printer. Only works at home with the mba on.
+    if ! lpstat -p "$LAN_PRINTER_QUEUE" >/dev/null 2>&1; then
+        if sudo lpadmin -p "$LAN_PRINTER_QUEUE" -E -v "$LAN_PRINTER_URI" -m everywhere -D "$LAN_PRINTER_NAME"; then
+            note "printer: $LAN_PRINTER_QUEUE -> $LAN_PRINTER_URI"
+        else
+            later "Printer $LAN_PRINTER_NAME not reachable: at home, with the mba on, run devenv-setup again."
+        fi
+    fi
 fi
 
 step "Shell: zsh"
