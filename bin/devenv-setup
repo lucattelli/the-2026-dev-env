@@ -519,13 +519,20 @@ KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", MODE="
 EOT
 then sudo udevadm control --reload && sudo udevadm trigger; fi
 
-step "Default terminal, Bluetooth, Flatpak apps"
+step "Default terminal, browser and PDF viewer; Bluetooth, Flatpak apps"
 [ -x /usr/bin/alacritty ] && sudo update-alternatives --set x-terminal-emulator /usr/bin/alacritty
 # Firefox is the default browser: for links opened by apps (xdg-settings,
 # per user) and for x-www-browser (system). Chromium stays as a second one.
 sudo update-alternatives --set x-www-browser /usr/bin/firefox-esr
 if [ "$(xdg-settings get default-web-browser 2>/dev/null)" != firefox-esr.desktop ]; then
     xdg-settings set default-web-browser firefox-esr.desktop && note "default browser: Firefox"
+fi
+# PDFs open in qpdfview, LXQt's own viewer, not LibreOffice Draw (which
+# registers for PDFs too and can win the default). Written per user, to
+# ~/.config/mimeapps.list.
+has qpdfview || apt_install qpdfview
+if [ "$(xdg-mime query default application/pdf 2>/dev/null)" != qpdfview.desktop ]; then
+    xdg-mime default qpdfview.desktop application/pdf && note "default PDF viewer: qpdfview"
 fi
 sudo rfkill unblock bluetooth || true
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

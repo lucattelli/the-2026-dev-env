@@ -115,6 +115,7 @@ if [ "$GPU" != none ] && [ "$LOCAL_AI" = yes ]; then
 fi
 
 section "Apps"
+check "PDFs open in qpdfview" '[ "$(xdg-mime query default application/pdf)" = qpdfview.desktop ]'
 check "Alacritty is the default terminal" 'update-alternatives --query x-terminal-emulator | grep -q "^Value: .*alacritty"'
 check "Firefox is the default browser" '[ "$(xdg-settings get default-web-browser)" = firefox-esr.desktop ] && update-alternatives --query x-www-browser | grep -q "^Value: .*firefox-esr"'
 for c in libreoffice thunderbird firefox-esr chromium flatpak timeshift; do
