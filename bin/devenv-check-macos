@@ -12,6 +12,7 @@ host="${1:-$(scutil --get HostName 2>/dev/null || hostname -s)}"
 profile="$repo/hosts/$host.sh"
 [ -f "$profile" ] || { echo "No profile for '$host' in $repo/hosts/"; exit 1; }
 LOCAL_AI=no DROPBOX=yes TERMINAL_FONT_SIZE=13
+. "$repo/lan.sh"
 . "$profile"
 
 # Same PATH a new shell gets, so this works from any terminal.
@@ -37,6 +38,7 @@ for f in git jq ripgrep fd fzf bat tmux htop coreutils gnu-sed grep findutils zs
     check "brew $f" 'brew list --formula "$f"'
 done
 manual "Time Machine has a backup disk" 'tmutil destinationinfo'
+[ -n "${LAN_PRINTER_URI:-}" ] && manual "printer $LAN_PRINTER_NAME (at home: devenv-setup adds it)" 'lpstat -p "$LAN_PRINTER_QUEUE"'
 
 section "Apps"
 for a in Alacritty Firefox Bitwarden OrbStack LibreOffice Thunderbird; do

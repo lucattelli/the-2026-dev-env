@@ -698,20 +698,33 @@ and makes it the home print server:
   The queue is shared and CUPS accepts jobs from the local network
   (`cupsctl --share-printers --remote-any`), advertised over Bonjour (Avahi).
 
+The mba's Bonjour announcements don't reach the network (most likely its
+Broadcom Wi-Fi driver drops outgoing multicast), so other machines don't
+find `mba.local` or the printer on their own. They add it by the mba's IP
+instead, which the router reserves for it (DHCP reservation by MAC address,
+`192.168.15.8`). That address lives in `lan.sh`, the settings every machine
+shares.
+
 Printing from other machines on the same network:
 
-- macOS and iOS: it shows up on its own ("HP_Laser_107w @ mba").
-- Linux: it shows up on its own with Avahi; otherwise add
-  `ipp://mba.local:631/printers/HP_Laser_107w`.
+- Linux and macOS (every profile here): `devenv-setup` adds the queue
+  `HP_Laser_107w` from `ipp://192.168.15.8:631/printers/HP_Laser_107w`
+  (driverless: `lpadmin -m everywhere`, AirPrint on the Mac). CUPS asks the
+  mba what the printer can do, so it only works at home with the mba on;
+  elsewhere the step waits for the next run, and `devenv-check` lists it as
+  a todo. On Linux it also becomes the default printer if there's none. A
+  profile can skip it with `LAN_PRINTER_URI=""`.
+- macOS by hand: System Settings > Printers & Scanners > Add Printer… > IP
+  tab: address `192.168.15.8`, protocol IPP, queue `printers/HP_Laser_107w`,
+  use AirPrint.
 - Windows 10/11: Settings > Bluetooth & devices > Printers & scanners >
-  Add device. If it isn't listed, "Add manually" > "Select a shared printer
-  by name": `http://mba.local:631/printers/HP_Laser_107w` (Windows picks the
+  Add device > "Add manually" > "Select a shared printer by name":
+  `http://192.168.15.8:631/printers/HP_Laser_107w` (Windows picks the
   Microsoft IPP Class Driver; no HP driver).
 
 Since the printer is on the mba's USB port, printing goes through the mba:
-it has to be on (it runs 24/7). Neither needs a fixed IP: the queue finds
-the printer by its Bonjour name, and other machines find the mba as
-`mba.local`.
+it has to be on (it runs 24/7). If the mba's IP ever changes, change it in
+the router's reservation and in `lan.sh`.
 
 ### Hermes Agent (`mba`)
 
