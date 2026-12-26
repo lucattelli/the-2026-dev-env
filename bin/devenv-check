@@ -125,6 +125,8 @@ if [ "${DROPBOX:-yes}" = yes ]; then
     check "Dropbox (Flatpak)" 'flatpak info com.dropbox.Client'
     manual "Dropbox signed in (~/Dropbox)" '[ -d ~/Dropbox ]'
     check "Dropbox starts at login (~/.config/autostart)" 'grep -qx "Exec=flatpak run com.dropbox.Client" ~/.config/autostart/com.dropbox.Client.desktop'
+else
+    check "Dropbox off (not installed, no autostart)" '! flatpak info com.dropbox.Client && [ ! -e ~/.config/autostart/com.dropbox.Client.desktop ]'
 fi
 
 section "Tools"

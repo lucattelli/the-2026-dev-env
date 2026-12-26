@@ -1162,7 +1162,10 @@ flatpak install flathub com.bitwarden.desktop
 ```
 
 Dropbox also comes from Flathub (`com.dropbox.Client`); `devenv-setup`
-installs it on every machine unless the profile sets `DROPBOX=no`. Open it
+installs it on every machine unless the profile sets `DROPBOX=no` (the
+`mba`, for its small disk). Turned off on a machine that had it, setup
+uninstalls it and lists `~/Dropbox` and its data folders with their size,
+for you to delete once checked (it never deletes them). Open it
 from the menu once to sign in; it syncs into `~/Dropbox`. The setup also
 starts it at every login, with `~/.config/autostart/com.dropbox.Client.desktop`,
 because the Flatpak leaves no autostart entry of its own.
