@@ -261,8 +261,10 @@ if [ -n "${WIFI_SSID:-}" ]; then
         sudo nmcli --ask device wifi connect "$WIFI_SSID" && wifi_con="$WIFI_SSID"
     fi
     if [ -n "$wifi_con" ]; then
-        want="yes:100:2::0"
-        have="$(nmcli -g connection.autoconnect,connection.autoconnect-priority,802-11-wireless.powersave,connection.permissions,802-11-wireless-security.psk-flags connection show "$wifi_con" | sed "s/ (.*)//" | paste -sd:)"
+        # nmcli -g prints some values as words (powersave "disable"), so
+        # they're mapped back to numbers before comparing.
+        want="yes:100:2:"
+        have="$(nmcli -g connection.autoconnect,connection.autoconnect-priority,802-11-wireless.powersave,connection.permissions connection show "$wifi_con" | sed -e "s/ (.*)//" -e "s/^disable$/2/" -e "s/^none$/0/" | paste -sd:)"
         if [ "$have" != "$want" ]; then
             sudo nmcli connection modify "$wifi_con" connection.autoconnect yes \
                 connection.autoconnect-priority 100 802-11-wireless.powersave 2 \
