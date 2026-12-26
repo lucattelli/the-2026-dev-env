@@ -690,9 +690,11 @@ and makes it the home print server:
   off, which keeps the Broadcom link from dropping. The password never goes
   in the repo: the first `devenv-setup` asks for it, and NetworkManager keeps
   it on the machine.
-- `PRINTER_MATCH` / `PRINTER_QUEUE`: the HP Laser 107w works driverless
-  (AirPrint / IPP Everywhere), so CUPS builds the queue from what the
-  printer reports (`lpadmin -m everywhere`, URI found with `driverless`).
+- `PRINTER_MATCH` / `PRINTER_QUEUE`: the HP Laser 107w, plugged into the
+  mba's USB port, works driverless (AirPrint / IPP Everywhere): `ipp-usb`
+  makes it look like a network printer ("HP Laser 103 107 108 (USB)"), and
+  CUPS builds the queue from what it reports (`lpadmin -m everywhere`, URI
+  found with `driverless`).
   The queue is shared and CUPS accepts jobs from the local network
   (`cupsctl --share-printers --remote-any`), advertised over Bonjour (Avahi).
 
@@ -706,8 +708,10 @@ Printing from other machines on the same network:
   by name": `http://mba.local:631/printers/HP_Laser_107w` (Windows picks the
   Microsoft IPP Class Driver; no HP driver).
 
-The printer also takes jobs directly (it has AirPrint and Mopria), so
-machines can still print when the mba is off.
+Since the printer is on the mba's USB port, printing goes through the mba:
+it has to be on (it runs 24/7). Neither needs a fixed IP: the queue finds
+the printer by its Bonjour name, and other machines find the mba as
+`mba.local`.
 
 ### Hermes Agent (`mba`)
 

@@ -21,6 +21,7 @@ KERNEL_PARAMS="intel_iommu=off"
 # Always on this Wi-Fi network (the password is asked once and kept by
 # NetworkManager on the machine, never here).
 WIFI_SSID="Burgundy-Vivo"
-# Home print server: the HP Laser 107w (driverless), shared on the network.
-PRINTER_MATCH="Laser 107w"
+# Home print server: the HP Laser 107w on the mba's USB port, shared on the
+# network. Over USB (ipp-usb) it calls itself "HP Laser 103 107 108 (USB)".
+PRINTER_MATCH="HP Laser 103 107 108"
 PRINTER_QUEUE=HP_Laser_107w
