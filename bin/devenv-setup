@@ -555,6 +555,19 @@ X-GNOME-Autostart-enabled=true"
     fi
 else
     rm -f "$dropbox_autostart"
+    # Turned off on a machine that had it: stop it and uninstall the app
+    # (and its now unused runtimes). What it synced (~/Dropbox) and its
+    # data (~/.var/app/com.dropbox.Client) are your files: left in place,
+    # listed at the end with their size.
+    if flatpak info com.dropbox.Client >/dev/null 2>&1; then
+        flatpak kill com.dropbox.Client 2>/dev/null || true
+        sudo flatpak uninstall -y --noninteractive com.dropbox.Client
+        sudo flatpak uninstall -y --noninteractive --unused || true
+        note "Dropbox: uninstalled (DROPBOX=no)"
+    fi
+    for d in "$HOME/Dropbox" "$HOME/.var/app/com.dropbox.Client" "$HOME/.dropbox"; do
+        [ -e "$d" ] && later "Dropbox is off here: ${d/#$HOME/\~} ($(du -sh "$d" 2>/dev/null | cut -f1)) can be deleted once you've checked it: rm -rf ${d/#$HOME/\~}"
+    done
 fi
 
 step "Brightness and Windows keys (LXQt shortcuts)"

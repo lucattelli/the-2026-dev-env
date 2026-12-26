@@ -7,6 +7,8 @@ GPU=none
 HYBRID_GPU=no
 LOCAL_AI=no
 DOCKER_ON_DEMAND=yes
+# Small disk (and 4 GB of RAM): no Dropbox.
+DROPBOX=no
 ZRAM=yes
 # Runs 24/7 plugged in with the lid closed (e.g. as an agent host): logind
 # ignores the lid on AC power and user services start at boot (linger).
