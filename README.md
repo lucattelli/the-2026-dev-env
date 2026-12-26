@@ -1151,6 +1151,9 @@ sudo apt install libreoffice libreoffice-l10n-pt-br hunspell-pt-br \
 
 Firefox is the default browser (`xdg-settings` for links opened by apps,
 `x-www-browser` for the rest); Chromium stays installed as a second one.
+PDFs open in qpdfview, LXQt's own viewer (`xdg-mime default
+qpdfview.desktop application/pdf`, per user in `~/.config/mimeapps.list`):
+LibreOffice Draw registers for PDFs too and can otherwise win the default.
 
 Bitwarden isn't in the Debian repos; install it from Flathub. Set up
 Flatpak once, then log out and back in so its apps show up in the menu:
