@@ -239,10 +239,15 @@ Set by `devenv-setup` on every machine:
   `alacritty.toml` imports.
 - A profile can override the keyboard with `KEYBOARD_MODEL`,
   `KEYBOARD_LAYOUT` and `KEYBOARD_VARIANT` (empty = the layout's default).
-- `SCREEN_OFF=<minutes>` (mba: 5) turns the screen off (DPMS: panel and
-  backlight) after that long without input, at the login screen and in the
-  session (`/etc/X11/xorg.conf.d/10-devenv-screen-off.conf`). Any key or the
-  touchpad wakes it. Check with `xset q`.
+- `SCREEN_OFF=<minutes>` (mba: 30) turns the screen off (DPMS: panel and
+  backlight) after that long without input; `SCREENSAVER=<minutes>` (mba:
+  10) starts XScreenSaver's animation before that (default: same as
+  `SCREEN_OFF`). At the login screen the X server's timers do it
+  (`/etc/X11/xorg.conf.d/10-devenv-screen-off.conf`); in the session
+  XScreenSaver switches those off and takes over, so setup writes the same
+  times into `~/.xscreensaver` (`timeout`, `dpmsEnabled`, `dpmsOff`…), leaving
+  the rest of that file (mode, chosen animations) alone. Any key or the
+  touchpad wakes it.
 - `TOUCHSCREEN=off` (XPS) makes X ignore the touchscreen, from the login
   screen on (`/etc/X11/xorg.conf.d/40-devenv-touchscreen-off.conf`: any
   device marked as a touchscreen, plus the XPS's panel by name). To use it

@@ -434,16 +434,19 @@ elif [ -f "$middle_conf" ]; then
     session_changed=yes
 fi
 
-# Screen off when idle (SCREEN_OFF=<minutes> in the profile): the X server
-# blanks the screen and turns the panel (and its backlight) off after that
-# long without input, at the login screen and in the session alike. Any key
-# or the touchpad wakes it.
+# Screen off when idle (SCREEN_OFF=<minutes> in the profile; SCREENSAVER=
+# <minutes> starts XScreenSaver's animation before that). At the login
+# screen the X server's own timers blank it and turn the panel (and its
+# backlight) off; in the session XScreenSaver takes over (it switches X's
+# timers off), so its settings get the same times. Any key or the touchpad
+# wakes it.
 screen_conf=/etc/X11/xorg.conf.d/10-devenv-screen-off.conf
 if [ -n "${SCREEN_OFF:-}" ]; then
     sudo install -d /etc/X11/xorg.conf.d
     if write_root "$screen_conf" << EOT
 # Written by devenv-setup (SCREEN_OFF=$SCREEN_OFF): screen off after
-# $SCREEN_OFF minutes idle. Check in the session: xset q (DPMS section).
+# $SCREEN_OFF minutes idle at the login screen (in the session, XScreenSaver
+# decides: ~/.xscreensaver).
 Section "ServerFlags"
     Option "BlankTime"   "$SCREEN_OFF"
     Option "StandbyTime" "$SCREEN_OFF"
@@ -456,7 +459,27 @@ Section "Monitor"
     Option "DPMS" "true"
 EndSection
 EOT
-    then note "screen: off after $SCREEN_OFF min idle, from the next login"; session_changed=yes; fi
+    then note "screen: off after $SCREEN_OFF min idle at the login screen, from the next boot"; session_changed=yes; fi
+    # XScreenSaver re-reads ~/.xscreensaver when it changes; only these
+    # lines are touched, the rest (mode, chosen animations) stays as set in
+    # its settings window.
+    xss_hms() { printf '%d:%02d:00' $(($1 / 60)) $(($1 % 60)); }
+    xss_set() {
+        local f="$HOME/.xscreensaver" k="$1" v="$2"
+        touch "$f"
+        if grep -q "^$k:" "$f"; then
+            grep -qE "^$k:[[:space:]]+$v\$" "$f" && return 1
+            sed -i "s|^$k:.*|$k:\t\t$v|" "$f"
+        else
+            printf '%s:\t\t%s\n' "$k" "$v" >> "$f"
+        fi
+    }
+    xss_changed=no
+    for kv in "timeout $(xss_hms "${SCREENSAVER:-$SCREEN_OFF}")" "dpmsEnabled True" \
+        "dpmsStandby $(xss_hms "$SCREEN_OFF")" "dpmsSuspend $(xss_hms "$SCREEN_OFF")" "dpmsOff $(xss_hms "$SCREEN_OFF")"; do
+        xss_set "${kv%% *}" "${kv#* }" && xss_changed=yes || true
+    done
+    [ "$xss_changed" = yes ] && note "XScreenSaver: animation after ${SCREENSAVER:-$SCREEN_OFF} min, screen off after $SCREEN_OFF min"
 elif [ -f "$screen_conf" ]; then
     sudo rm -f "$screen_conf"
     session_changed=yes
