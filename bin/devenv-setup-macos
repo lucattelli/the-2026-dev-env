@@ -140,13 +140,20 @@ fi
 if [ -n "${LAN_PRINTER_URI:-}" ]; then
     step "Printer: $LAN_PRINTER_NAME"
     # The printer the mba shares (lan.sh), added by its URL as an AirPrint
-    # (IPP Everywhere) printer. Only works at home with the mba on.
+    # (IPP Everywhere) printer. macOS's lpadmin fails at -m everywhere
+    # ("Unable to create PPD file"), so the PPD comes from Apple's own
+    # ipp2ppd, which asks the printer what it can do: only works at home
+    # with the mba on.
     if ! lpstat -p "$LAN_PRINTER_QUEUE" >/dev/null 2>&1; then
-        if sudo lpadmin -p "$LAN_PRINTER_QUEUE" -E -v "$LAN_PRINTER_URI" -m everywhere -D "$LAN_PRINTER_NAME"; then
+        ppd="$(mktemp)"
+        if /System/Library/Printers/Libraries/ipp2ppd "$LAN_PRINTER_URI" everywhere > "$ppd" 2>/dev/null &&
+            grep -q '^\*PPD-Adobe' "$ppd"; then
+            sudo lpadmin -p "$LAN_PRINTER_QUEUE" -E -v "$LAN_PRINTER_URI" -P "$ppd" -D "$LAN_PRINTER_NAME"
             note "printer: $LAN_PRINTER_QUEUE -> $LAN_PRINTER_URI"
         else
             later "Printer $LAN_PRINTER_NAME not reachable: at home, with the mba on, run devenv-setup again."
         fi
+        rm -f "$ppd"
     fi
 fi
 
