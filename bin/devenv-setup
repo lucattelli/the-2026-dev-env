@@ -277,10 +277,11 @@ fi
 if [ -n "${PRINTER_MATCH:-}" ]; then
     step "Printer: $PRINTER_MATCH, shared on the network"
     # The printer works driverless (IPP Everywhere, like AirPrint), so CUPS
-    # makes the queue from what the printer reports. The queue is shared and
+    # makes the queue from what the printer reports; on USB, ipp-usb makes it
+    # look like a network printer to CUPS (a ._ipp._tcp.local name). The queue is shared and
     # advertised over Bonjour (Avahi): Macs and Linux machines see it on
     # their own; Windows adds it by URL (see the README).
-    apt_install cups cups-client cups-filters avahi-daemon avahi-utils
+    apt_install cups cups-client cups-filters avahi-daemon avahi-utils ipp-usb
     queue="${PRINTER_QUEUE:-printer}"
     if ! lpstat -p "$queue" >/dev/null 2>&1; then
         uri="$(driverless 2>/dev/null | grep -i -- "$(printf '%s' "$PRINTER_MATCH" | sed 's/ /%20/g')" | head -1)"
