@@ -12,8 +12,10 @@ ZRAM=yes
 # ignores the lid on AC power and user services start at boot (linger).
 ALWAYS_ON=yes
 # Often left open (for the occasional change, and it cools better): the
-# screen turns off after this many minutes idle.
-SCREEN_OFF=5
+# screensaver animation starts after SCREENSAVER minutes idle, and the
+# screen (backlight included) turns off after SCREEN_OFF.
+SCREENSAVER=10
+SCREEN_OFF=30
 # Hermes Agent (Nous Research) as an always-on assistant over Telegram, in
 # its own user. Needs ALWAYS_ON.
 HERMES=yes
