@@ -147,6 +147,7 @@ declare -A targets=(
 for l in "${!targets[@]}"; do
     check "${l/#$HOME/\~} -> repo" '[ "$(readlink "$l")" = "$repo/${targets[$l]}" ]'
 done
+[ "${TOUCHSCREEN:-on}" = off ] && check "touchscreen off" 'grep -q "Option \"Ignore\" \"on\"" /etc/X11/xorg.conf.d/40-devenv-touchscreen-off.conf'
 [ "${MIDDLE_BUTTON:-middle}" = left ] && check "middle button acts as left (touchpad, TrackPoint)" 'grep -q "ButtonMapping\" \"1 1 3" /etc/X11/xorg.conf.d/40-devenv-middle-button.conf'
 check "color emoji in the terminal (Noto Color Emoji)" '[ "$(fc-match "JetBrains Mono:charset=2705" family)" = "Noto Color Emoji" ]'
 check "~/.config/lxqt is LXQt's own settings (not a link)" '[ -d ~/.config/lxqt ] && [ ! -L ~/.config/lxqt ]'

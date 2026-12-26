@@ -357,6 +357,33 @@ elif [ -f "$middle_conf" ]; then
     session_changed=yes
 fi
 
+# Touchscreen off (TOUCHSCREEN=off in the profile): X ignores it, from the
+# login screen on. Two matches: any device udev marks as a touchscreen, and
+# the XPS's panel by name (LXST2024), in case it isn't marked as one.
+touch_conf=/etc/X11/xorg.conf.d/40-devenv-touchscreen-off.conf
+if [ "${TOUCHSCREEN:-on}" = off ]; then
+    sudo install -d /etc/X11/xorg.conf.d
+    if write_root "$touch_conf" << 'EOT'
+# Written by devenv-setup (TOUCHSCREEN=off): the touchscreen is ignored.
+# To use it for one session: xinput enable "<device>" (names in xinput list).
+Section "InputClass"
+    Identifier "devenv touchscreen off"
+    MatchIsTouchscreen "on"
+    Option "Ignore" "on"
+EndSection
+
+Section "InputClass"
+    Identifier "devenv touchscreen off: XPS 13 panel"
+    MatchProduct "LXST2024"
+    Option "Ignore" "on"
+EndSection
+EOT
+    then note "touchscreen: off, from the next login"; session_changed=yes; fi
+elif [ -f "$touch_conf" ]; then
+    sudo rm -f "$touch_conf"
+    session_changed=yes
+fi
+
 step "Vial keyboard access (udev)"
 gid="$(id -g)"
 if write_root /etc/udev/rules.d/99-vial.rules << EOT

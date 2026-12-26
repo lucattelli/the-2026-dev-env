@@ -42,3 +42,5 @@ cirrus/cs35l56-b2-dsp1-misc-10280e54-spkid0.wmfw=cirrus/cs35l56-b2-dsp1-misc-102
 cirrus/cs35l56-b2-dsp1-misc-10280e54-spkid0-ampl.bin=cirrus/cs35l56-b2-dsp1-misc-10280e54-spkid1-ampl.bin
 cirrus/cs35l56-b2-dsp1-misc-10280e54-spkid0-ampr.bin=cirrus/cs35l56-b2-dsp1-misc-10280e54-spkid1-ampr.bin
 "
+# The touchscreen (LXST2024:00 1FD2:5010) only got in the way: ignored by X.
+TOUCHSCREEN=off
