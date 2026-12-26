@@ -18,3 +18,9 @@ EXTRA_PACKAGES="broadcom-sta-dkms"
 # Without this the SSD isn't detected (also needed at the installer's boot
 # menu: press e and add it after the "---").
 KERNEL_PARAMS="intel_iommu=off"
+# Always on this Wi-Fi network (the password is asked once and kept by
+# NetworkManager on the machine, never here).
+WIFI_SSID="Burgundy-Vivo"
+# Home print server: the HP Laser 107w (driverless), shared on the network.
+PRINTER_MATCH="Laser 107w"
+PRINTER_QUEUE=HP_Laser_107w

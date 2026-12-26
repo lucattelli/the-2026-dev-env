@@ -245,6 +245,63 @@ if has mokutil && mokutil --sb-state 2>/dev/null | grep -q enabled \
     mok_imported=yes
 fi
 
+if [ -n "${WIFI_SSID:-}" ]; then
+    step "Wi-Fi: always on $WIFI_SSID"
+    # One NetworkManager connection for the profile's network: system-wide
+    # (connects at boot, before anyone logs in), the password kept by
+    # NetworkManager on this machine (never in the repo), preferred over any
+    # other network, and Wi-Fi power saving off so the link doesn't drop.
+    wifi_con=""
+    while IFS=: read -r name type; do
+        [ "$type" = 802-11-wireless ] || continue
+        [ "$(nmcli -g 802-11-wireless.ssid connection show "$name" 2>/dev/null)" = "$WIFI_SSID" ] && { wifi_con="$name"; break; }
+    done < <(nmcli -t -f NAME,TYPE connection show 2>/dev/null)
+    if [ -z "$wifi_con" ] && [ -t 0 ]; then
+        echo "    Password for the Wi-Fi network '$WIFI_SSID' (kept by NetworkManager on this machine):"
+        sudo nmcli --ask device wifi connect "$WIFI_SSID" && wifi_con="$WIFI_SSID"
+    fi
+    if [ -n "$wifi_con" ]; then
+        want="yes:100:2::0"
+        have="$(nmcli -g connection.autoconnect,connection.autoconnect-priority,802-11-wireless.powersave,connection.permissions,802-11-wireless-security.psk-flags connection show "$wifi_con" | sed "s/ (.*)//" | paste -sd:)"
+        if [ "$have" != "$want" ]; then
+            sudo nmcli connection modify "$wifi_con" connection.autoconnect yes \
+                connection.autoconnect-priority 100 802-11-wireless.powersave 2 \
+                connection.permissions "" 802-11-wireless-security.psk-flags 0
+            note "Wi-Fi: $WIFI_SSID connects at boot, preferred, power saving off"
+        fi
+    else
+        later "Connect to the Wi-Fi network $WIFI_SSID: run devenv-setup again in a terminal (it asks for the password)."
+    fi
+fi
+
+if [ -n "${PRINTER_MATCH:-}" ]; then
+    step "Printer: $PRINTER_MATCH, shared on the network"
+    # The printer works driverless (IPP Everywhere, like AirPrint), so CUPS
+    # makes the queue from what the printer reports. The queue is shared and
+    # advertised over Bonjour (Avahi): Macs and Linux machines see it on
+    # their own; Windows adds it by URL (see the README).
+    apt_install cups cups-client cups-filters avahi-daemon avahi-utils
+    queue="${PRINTER_QUEUE:-printer}"
+    if ! lpstat -p "$queue" >/dev/null 2>&1; then
+        uri="$(driverless 2>/dev/null | grep -i -- "$(printf '%s' "$PRINTER_MATCH" | sed 's/ /%20/g')" | head -1)"
+        if [ -n "$uri" ]; then
+            sudo lpadmin -p "$queue" -E -v "$uri" -m everywhere
+            sudo lpadmin -d "$queue"
+            note "printer: queue $queue -> $uri"
+        else
+            later "Printer '$PRINTER_MATCH' not found on the network (driverless): turn it on, same Wi-Fi, then run devenv-setup again."
+        fi
+    fi
+    if lpstat -p "$queue" >/dev/null 2>&1; then
+        lpoptions -p "$queue" 2>/dev/null | grep -q 'printer-is-shared=true' ||
+            { sudo lpadmin -p "$queue" -o printer-is-shared=true; note "printer: $queue shared"; }
+        if ! cupsctl | grep -qx '_share_printers=1' || ! cupsctl | grep -qx '_remote_any=1'; then
+            sudo cupsctl --share-printers --remote-any
+            note "CUPS: shares printers with the local network"
+        fi
+    fi
+fi
+
 step "Docker"
 if [ ! -f /etc/apt/sources.list.d/docker.sources ]; then
     sudo install -m 0755 -d /etc/apt/keyrings

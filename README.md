@@ -679,6 +679,36 @@ Notes on Zen:
 Credentials for both live outside the repo (`~/.codex/`,
 `~/.local/share/opencode/`).
 
+### Wi-Fi and the shared printer (`mba`)
+
+The mba runs 24/7 with the lid closed, so its profile pins it to one network
+and makes it the home print server:
+
+- `WIFI_SSID`: the NetworkManager connection for that network is
+  system-wide (it connects at boot, before anyone logs in), preferred over
+  any other network (`autoconnect-priority 100`) and has Wi-Fi power saving
+  off, which keeps the Broadcom link from dropping. The password never goes
+  in the repo: the first `devenv-setup` asks for it, and NetworkManager keeps
+  it on the machine.
+- `PRINTER_MATCH` / `PRINTER_QUEUE`: the HP Laser 107w works driverless
+  (AirPrint / IPP Everywhere), so CUPS builds the queue from what the
+  printer reports (`lpadmin -m everywhere`, URI found with `driverless`).
+  The queue is shared and CUPS accepts jobs from the local network
+  (`cupsctl --share-printers --remote-any`), advertised over Bonjour (Avahi).
+
+Printing from other machines on the same network:
+
+- macOS and iOS: it shows up on its own ("HP_Laser_107w @ mba").
+- Linux: it shows up on its own with Avahi; otherwise add
+  `ipp://mba.local:631/printers/HP_Laser_107w`.
+- Windows 10/11: Settings > Bluetooth & devices > Printers & scanners >
+  Add device. If it isn't listed, "Add manually" > "Select a shared printer
+  by name": `http://mba.local:631/printers/HP_Laser_107w` (Windows picks the
+  Microsoft IPP Class Driver; no HP driver).
+
+The printer also takes jobs directly (it has AirPrint and Mopria), so
+machines can still print when the mba is off.
+
 ### Hermes Agent (`mba`)
 
 [Hermes Agent](https://github.com/NousResearch/hermes-agent) runs on the
