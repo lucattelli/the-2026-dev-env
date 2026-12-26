@@ -709,7 +709,8 @@ Printing from other machines on the same network:
 
 - Linux and macOS (every profile here): `devenv-setup` adds the queue
   `HP_Laser_107w` from `ipp://192.168.15.8:631/printers/HP_Laser_107w`
-  (driverless: `lpadmin -m everywhere`, AirPrint on the Mac). CUPS asks the
+  (driverless: `lpadmin -m everywhere` on Linux; on the Mac, where that
+  fails, the PPD comes from Apple's `ipp2ppd`). CUPS asks the
   mba what the printer can do, so it only works at home with the mba on;
   elsewhere the step waits for the next run, and `devenv-check` lists it as
   a todo. On Linux it also becomes the default printer if there's none. A
