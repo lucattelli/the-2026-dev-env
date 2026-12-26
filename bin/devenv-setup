@@ -434,6 +434,34 @@ elif [ -f "$middle_conf" ]; then
     session_changed=yes
 fi
 
+# Screen off when idle (SCREEN_OFF=<minutes> in the profile): the X server
+# blanks the screen and turns the panel (and its backlight) off after that
+# long without input, at the login screen and in the session alike. Any key
+# or the touchpad wakes it.
+screen_conf=/etc/X11/xorg.conf.d/10-devenv-screen-off.conf
+if [ -n "${SCREEN_OFF:-}" ]; then
+    sudo install -d /etc/X11/xorg.conf.d
+    if write_root "$screen_conf" << EOT
+# Written by devenv-setup (SCREEN_OFF=$SCREEN_OFF): screen off after
+# $SCREEN_OFF minutes idle. Check in the session: xset q (DPMS section).
+Section "ServerFlags"
+    Option "BlankTime"   "$SCREEN_OFF"
+    Option "StandbyTime" "$SCREEN_OFF"
+    Option "SuspendTime" "$SCREEN_OFF"
+    Option "OffTime"     "$SCREEN_OFF"
+EndSection
+
+Section "Monitor"
+    Identifier "devenv screen off"
+    Option "DPMS" "true"
+EndSection
+EOT
+    then note "screen: off after $SCREEN_OFF min idle, from the next login"; session_changed=yes; fi
+elif [ -f "$screen_conf" ]; then
+    sudo rm -f "$screen_conf"
+    session_changed=yes
+fi
+
 # Touchscreen off (TOUCHSCREEN=off in the profile): X ignores it, from the
 # login screen on. Two matches: any device udev marks as a touchscreen, and
 # the XPS's panel by name (LXST2024), in case it isn't marked as one.

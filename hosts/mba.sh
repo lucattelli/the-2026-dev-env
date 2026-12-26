@@ -11,6 +11,9 @@ ZRAM=yes
 # Runs 24/7 plugged in with the lid closed (e.g. as an agent host): logind
 # ignores the lid on AC power and user services start at boot (linger).
 ALWAYS_ON=yes
+# Often left open (for the occasional change, and it cools better): the
+# screen turns off after this many minutes idle.
+SCREEN_OFF=5
 # Hermes Agent (Nous Research) as an always-on assistant over Telegram, in
 # its own user. Needs ALWAYS_ON.
 HERMES=yes
