@@ -239,6 +239,10 @@ Set by `devenv-setup` on every machine:
   `alacritty.toml` imports.
 - A profile can override the keyboard with `KEYBOARD_MODEL`,
   `KEYBOARD_LAYOUT` and `KEYBOARD_VARIANT` (empty = the layout's default).
+- `TOUCHSCREEN=off` (XPS) makes X ignore the touchscreen, from the login
+  screen on (`/etc/X11/xorg.conf.d/40-devenv-touchscreen-off.conf`: any
+  device marked as a touchscreen, plus the XPS's panel by name). To use it
+  for one session: `xinput enable "<device>"`.
 - `MIDDLE_BUTTON=left` (T1g) makes the built-in touchpad's and TrackPoint's
   middle button a left click (`/etc/X11/xorg.conf.d/40-devenv-middle-button.conf`),
   so a stray press doesn't close windows from the taskbar (LXQt closes on
