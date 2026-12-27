@@ -268,7 +268,7 @@ on every machine.
 
 | Hostname | Machine | Kernel | GPU driver | Notes |
 | --- | --- | --- | --- | --- |
-| `l5i` | Lenovo Legion 5 (RTX 2060) | stable | Debian 550 | discrete mode, local AI, ABNT2, snapshots on the second SSD |
+| `l5i` | Lenovo Legion 5 (RTX 2060) | stable | NVIDIA repo (590+) | discrete mode, local AI, ABNT2, snapshots on the second SSD |
 | `insp` | Dell Inspiron 7580 (MX150) | stable | Debian 550 | hybrid, `prime-run` |
 | `mba` | MacBook Air 11" 2014 (4 GB) | stable | none | Broadcom Wi-Fi, zram, Docker on demand, `intel_iommu=off`, always on (lid closed on AC), Hermes Agent |
 | `t1g` | ThinkPad T1g (RTX 5070) | backports | NVIDIA repo (590+) | hybrid, local AI, sound firmware from sof-bin, 175% scale |
@@ -280,6 +280,8 @@ kernel and gain nothing from a newer one (on the MacBook, newer kernels tend
 to break the Broadcom driver). The T1g and the XPS are too new for it. And
 no single NVIDIA driver covers every GPU: Debian's 550 doesn't support
 Blackwell (RTX 50), and NVIDIA's 590+ repo doesn't support Pascal (MX150).
+The Legion's Turing card works with both; it uses NVIDIA's repo because
+current llama.cpp CUDA images need a newer CUDA than Debian's 550 offers.
 
 The MacBook Air's SSD only shows up with `intel_iommu=off`. At the
 installer's boot menu, press `e` and add it at the end of the `linux` line,

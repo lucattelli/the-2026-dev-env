@@ -220,6 +220,13 @@ if [ "$GPU" != none ]; then
             rm -rf "$tmp"
             sudo apt-get update
         fi
+        # A machine moving from Debian's driver: its proprietary kernel
+        # module package conflicts with NVIDIA's open one, so it goes first
+        # (the desktop keeps the loaded driver until the reboot).
+        if dpkg -s nvidia-kernel-dkms >/dev/null 2>&1 && ! dpkg -s nvidia-open >/dev/null 2>&1; then
+            sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y nvidia-kernel-dkms
+            note "removed Debian's NVIDIA kernel module (moving to NVIDIA's repo)"
+        fi
         apt_install nvidia-open
     elif [ "$KERNEL" = backports ]; then
         sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -t trixie-backports \
