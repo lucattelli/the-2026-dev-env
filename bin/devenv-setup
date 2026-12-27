@@ -1026,6 +1026,34 @@ fi
 if [ "$LOCAL_AI" = yes ] && [ "$GPU" != none ] && ! nvidia-smi >/dev/null 2>&1; then
     later "After rebooting into the NVIDIA driver, run devenv-setup again to create the ollama and llama-fim containers."
 elif [ "$LOCAL_AI" = yes ] && [ "$GPU" != none ]; then
+    # Containers get the driver's libraries from the toolkit's CDI list
+    # (/var/run/cdi/nvidia.yaml). It's only refreshed on package installs,
+    # so after a driver change it can still name the old driver's files and
+    # every GPU container fails to start ("failed to fulfil mount request").
+    # Refresh it when it names a file that no longer exists.
+    cdi=/var/run/cdi/nvidia.yaml
+    cdi_stale=no
+    if [ -f "$cdi" ]; then
+        # (No early exit inside a pipeline: with pipefail it would read as false.)
+        for f in $(grep -oE 'hostPath: /[^ ]+' "$cdi" | cut -d' ' -f2 | sort -u); do
+            [ -e "$f" ] || cdi_stale=yes
+        done
+    fi
+    if [ "$cdi_stale" = yes ]; then
+        sudo systemctl restart nvidia-cdi-refresh.service 2>/dev/null ||
+            sudo nvidia-ctk cdi generate --output="$cdi"
+        note "NVIDIA CDI list refreshed (it named the old driver's files)"
+    fi
+    # A container that exists but can't start any more (e.g. created before
+    # a driver change) is removed and created again; models live in volumes.
+    for c in ollama llama-fim; do
+        if sudo docker container inspect "$c" >/dev/null 2>&1 &&
+            [ "$(sudo docker container inspect -f '{{.State.Running}}' "$c")" != true ] &&
+            ! sudo docker start "$c" >/dev/null 2>&1; then
+            sudo docker rm -f "$c" >/dev/null
+            note "$c: couldn't start, created again"
+        fi
+    done
     if ! sudo docker container inspect ollama >/dev/null 2>&1; then
         sudo docker run -d --gpus all --name ollama --restart unless-stopped \
             -v ollama:/root/.ollama -p 11434:11434 ollama/ollama
