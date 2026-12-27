@@ -7,10 +7,14 @@ KERNEL=stable          # stable | backports
 # non supported HW") and fell back to the CPU.
 GPU=nvidia-repo        # none | nvidia-debian | nvidia-repo
 HYBRID_GPU=no          # yes: Intel + NVIDIA, use prime-run for the NVIDIA GPU
-LOCAL_AI=yes           # ollama + llama.cpp containers on the GPU
+# This machine is a server whose own work needs the GPU's 6 GB, so no ollama
+# or llama.cpp containers.
+LOCAL_AI=no
+GPU_CONTAINERS=yes     # NVIDIA's container toolkit; without this line, as LOCAL_AI
 DOCKER_ON_DEMAND=no    # yes: Docker starts on first use instead of at boot
 ZRAM=no                # yes: compressed swap in RAM, for low-memory machines
-EXTRA_PACKAGES=""
+ALWAYS_ON=yes          # keeps running with the lid closed, on AC power
+EXTRA_PACKAGES="ffmpeg restic nvidia-modprobe ufw"
 KERNEL_PARAMS=""        # extra kernel command line options, kept in GRUB
 # Brazilian ABNT2 keyboard (ç key, AltGr).
 KEYBOARD_MODEL=abnt2

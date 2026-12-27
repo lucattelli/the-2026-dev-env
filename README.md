@@ -268,7 +268,7 @@ on every machine.
 
 | Hostname | Machine | Kernel | GPU driver | Notes |
 | --- | --- | --- | --- | --- |
-| `l5i` | Lenovo Legion 5 (RTX 2060) | stable | NVIDIA repo (590+) | discrete mode, local AI, ABNT2, snapshots on the second SSD |
+| `l5i` | Lenovo Legion 5 (RTX 2060) | stable | NVIDIA repo (590+) | discrete mode, ABNT2, snapshots on the second SSD, always on (lid closed on AC), GPU in containers without local AI |
 | `insp` | Dell Inspiron 7580 (MX150) | stable | Debian 550 | hybrid, `prime-run` |
 | `mba` | MacBook Air 11" 2014 (4 GB) | stable | none | Broadcom Wi-Fi, zram, Docker on demand, `intel_iommu=off`, always on (lid closed on AC), Hermes Agent |
 | `t1g` | ThinkPad T1g (RTX 5070) | backports | NVIDIA repo (590+) | hybrid, local AI, sound firmware from sof-bin, 175% scale |
