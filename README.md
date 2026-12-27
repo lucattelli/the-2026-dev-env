@@ -44,7 +44,7 @@ Screen by screen:
 - **Language:** English.
 - **Location:** other → South America → Brazil.
 - **Locale:** `en_US.UTF-8`.
-- **Keyboard:** American English (Inspiron and XPS: Brazilian, ABNT2).
+- **Keyboard:** American English (Inspiron, Legion and XPS: Brazilian, ABNT2).
 - **Network interface:** the cable (Wi-Fi may not be listed).
 - **Hostname:** from the [table](#machines) (`l5i`, `insp`, `mba`, `t1g`,
   `xps`).
@@ -54,6 +54,7 @@ Screen by screen:
 - **Time zone:** São Paulo.
 - **Partitioning:** Guided, use entire disk → All files in one partition.
   Inspiron (two SSDs): pick the 1 TB one; leave the M.2 (~512 GB) for
+  snapshots. Legion (two SSDs): pick the larger one; leave the other for
   snapshots.
 - **Mirror:** Brazil → `deb.debian.org`.
 - **Popularity contest:** No.
@@ -267,7 +268,7 @@ on every machine.
 
 | Hostname | Machine | Kernel | GPU driver | Notes |
 | --- | --- | --- | --- | --- |
-| `l5i` | Lenovo Legion 5 (RTX 2060) | stable | Debian 550 | discrete mode, local AI |
+| `l5i` | Lenovo Legion 5 (RTX 2060) | stable | Debian 550 | discrete mode, local AI, ABNT2, snapshots on the second SSD |
 | `insp` | Dell Inspiron 7580 (MX150) | stable | Debian 550 | hybrid, `prime-run` |
 | `mba` | MacBook Air 11" 2014 (4 GB) | stable | none | Broadcom Wi-Fi, zram, Docker on demand, `intel_iommu=off`, always on (lid closed on AC), Hermes Agent |
 | `t1g` | ThinkPad T1g (RTX 5070) | backports | NVIDIA repo (590+) | hybrid, local AI, sound firmware from sof-bin, 175% scale |
