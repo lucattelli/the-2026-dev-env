@@ -168,8 +168,8 @@ fi
 [ "${TOUCHSCREEN:-on}" = off ] && check "touchscreen off" 'grep -q "Option \"Ignore\" \"on\"" /etc/X11/xorg.conf.d/40-devenv-touchscreen-off.conf'
 [ "${MIDDLE_BUTTON:-middle}" = left ] && check "middle button acts as left (touchpad, TrackPoint)" 'grep -q "ButtonMapping\" \"1 1 3" /etc/X11/xorg.conf.d/40-devenv-middle-button.conf'
 check "color emoji in the terminal (Noto Color Emoji)" '[ "$(fc-match "JetBrains Mono:charset=2705" family)" = "Noto Color Emoji" ]'
-ql_default=/usr/share/lxqt/panel.conf; [ -f "$ql_default" ] || ql_default=/etc/xdg/lxqt/panel.conf
-check "panel quick launch: file manager, Alacritty, Firefox, FeatherPad" 'python3 -I "$repo/desktop/quicklaunch.py" --check ~/.config/lxqt/panel.conf "$ql_default" /usr/share/applications/pcmanfm-qt.desktop "$(ls /usr/share/applications/Alacritty.desktop /usr/share/applications/alacritty.desktop 2>/dev/null | head -1)" /usr/share/applications/firefox-esr.desktop /usr/share/applications/featherpad.desktop'
+ql_default=/etc/xdg/lxqt/panel.conf:/usr/share/lxqt/panel.conf
+check "panel quick launch: file manager, Alacritty, Firefox, FeatherPad" 'python3 -I "$repo/desktop/quicklaunch.py" --check ~/.config/lxqt/panel.conf "$ql_default" /usr/share/applications/pcmanfm-qt.desktop /usr/share/applications/Alacritty.desktop /usr/share/applications/firefox-esr.desktop /usr/share/applications/featherpad.desktop'
 check "~/.config/lxqt is LXQt's own settings (not a link)" '[ -d ~/.config/lxqt ] && [ ! -L ~/.config/lxqt ]'
 check "~/.zshrc sources the repo zshrc" 'grep -qF "$repo/zsh/zshrc" ~/.zshrc'
 check "default shell is zsh" '[ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ]'
