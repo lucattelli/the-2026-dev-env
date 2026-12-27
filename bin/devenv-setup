@@ -643,6 +643,25 @@ if [ -L "$lxqt_cfg" ] && [[ "$(readlink -f "$lxqt_cfg")" == "$repo"/* ]]; then
     pkill -u "$USER" -x lxqt-panel || true
     pkill -u "$USER" -x lxqt-globalkeysd || true
 fi
+# Quick launch on the panel, the same on every machine: file manager,
+# terminal, browser, text editor, in that order. Only that plugin's buttons
+# in ~/.config/lxqt/panel.conf are set (the rest of the panel stays as you
+# arrange it); a button added by hand is gone on the next run.
+has featherpad || apt_install featherpad
+panel_default=/usr/share/lxqt/panel.conf
+[ -f "$panel_default" ] || panel_default=/etc/xdg/lxqt/panel.conf
+ql_apps=/usr/share/applications
+ql_term="$(ls "$ql_apps/Alacritty.desktop" "$ql_apps/alacritty.desktop" 2>/dev/null | head -1)"
+ql_rc=0
+python3 -I "$repo/desktop/quicklaunch.py" "$lxqt_cfg/panel.conf" "$panel_default" \
+    "$ql_apps/pcmanfm-qt.desktop" "${ql_term:-$ql_apps/Alacritty.desktop}" \
+    "$ql_apps/firefox-esr.desktop" "$ql_apps/featherpad.desktop" || ql_rc=$?
+case "$ql_rc" in
+    0) note "panel quick launch: file manager, Alacritty, Firefox, FeatherPad"
+       # lxqt-session starts the panel again, which reads the new buttons.
+       pkill -u "$USER" -x lxqt-panel || true ;;
+    2) later "LXQt panel has no quick launch plugin: add it (right-click the panel > Manage Widgets), then run devenv-setup again." ;;
+esac
 if [ -d "$repo/lxqt" ]; then
     mv "$repo/lxqt" "$HOME/.config/lxqt.from-repo-$(date +%Y%m%d%H%M%S)"
     note "moved LXQt's files out of the repo to ~/.config/lxqt.from-repo-*"
