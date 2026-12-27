@@ -12,6 +12,9 @@ KERNEL_PARAMS=""        # extra kernel command line options, kept in GRUB
 KEYBOARD_MODEL=abnt2
 KEYBOARD_LAYOUT=br
 KEYBOARD_VARIANT=""
+# A click with three fingers on the touchpad comes out as a middle click,
+# which closes windows from the taskbar: middle acts as left.
+MIDDLE_BUTTON=left
 # Two SSDs: the system on the larger one, Timeshift snapshots on the other,
 # formatted ext4 with this label (a second disk survives the system disk
 # dying).

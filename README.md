@@ -253,7 +253,7 @@ Set by `devenv-setup` on every machine:
   screen on (`/etc/X11/xorg.conf.d/40-devenv-touchscreen-off.conf`: any
   device marked as a touchscreen, plus the XPS's panel by name). To use it
   for one session: `xinput enable "<device>"`.
-- `MIDDLE_BUTTON=left` (T1g) makes the built-in touchpad's and TrackPoint's
+- `MIDDLE_BUTTON=left` (T1g, Legion) makes the built-in touchpad's and TrackPoint's
   middle button a left click (`/etc/X11/xorg.conf.d/40-devenv-middle-button.conf`),
   so a stray press doesn't close windows from the taskbar (LXQt closes on
   middle click) or paste. TrackPoint scrolling still works, and external
