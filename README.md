@@ -248,6 +248,11 @@ Set by `devenv-setup` on every machine:
   times into `~/.xscreensaver` (`timeout`, `dpmsEnabled`, `dpmsOff`…), leaving
   the rest of that file (mode, chosen animations) alone. Any key or the
   touchpad wakes it.
+- `BACKLIGHT_WITH_SCREEN=yes` (mba) is for laptops where the screen turning
+  off leaves the backlight lit (the mba has only `acpi_video0`): a small
+  root service (`devenv-backlight-with-screen`) watches the panel's power
+  state (`/sys/class/drm/*-eDP-*/dpms`) and sets the backlight to 0 while
+  it's off, back to its level when it wakes.
 - `TOUCHSCREEN=off` (XPS) makes X ignore the touchscreen, from the login
   screen on (`/etc/X11/xorg.conf.d/40-devenv-touchscreen-off.conf`: any
   device marked as a touchscreen, plus the XPS's panel by name). To use it

@@ -485,6 +485,62 @@ elif [ -f "$screen_conf" ]; then
     session_changed=yes
 fi
 
+# Backlight off with the screen (BACKLIGHT_WITH_SCREEN=yes): on some laptops
+# (the mba: only acpi_video0, no intel_backlight) turning the screen off
+# blanks the picture but leaves the backlight lit. A small root service
+# watches the panel's power state in the kernel (/sys/class/drm/*-eDP-*/dpms,
+# the same for the login screen and the session) and sets the backlight to
+# 0 while it's Off, back to what it was when it comes On.
+bl_script=/usr/local/sbin/devenv-backlight-with-screen
+bl_unit=/etc/systemd/system/devenv-backlight-with-screen.service
+if [ "${BACKLIGHT_WITH_SCREEN:-no}" = yes ]; then
+    bl_new=no
+    write_root "$bl_script" << 'EOT' && bl_new=yes
+#!/bin/sh
+# Written by devenv-setup (BACKLIGHT_WITH_SCREEN=yes): backlight off while
+# the panel is off (DPMS), back on when it wakes.
+bl="$(ls -d /sys/class/backlight/* 2>/dev/null | head -1)"
+panel="$(ls /sys/class/drm/card*-eDP-*/dpms /sys/class/drm/card*-LVDS-*/dpms 2>/dev/null | head -1)"
+[ -n "$bl" ] && [ -n "$panel" ] || { echo "no backlight or no built-in panel" >&2; exit 1; }
+saved=""
+while :; do
+    b="$(cat "$bl/brightness")"
+    if [ "$(cat "$panel")" = Off ]; then
+        if [ "$b" -gt 0 ]; then saved="$b"; echo 0 > "$bl/brightness"; fi
+    elif [ -n "$saved" ]; then
+        [ "$b" -eq 0 ] && echo "$saved" > "$bl/brightness"
+        saved=""
+    fi
+    sleep 1
+done
+EOT
+    sudo chmod 755 "$bl_script"
+    write_root "$bl_unit" << EOT && bl_new=yes
+[Unit]
+Description=Backlight off while the screen is off (devenv-setup)
+
+[Service]
+ExecStart=$bl_script
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOT
+    if [ "$bl_new" = yes ]; then
+        sudo systemctl daemon-reload
+        sudo systemctl enable devenv-backlight-with-screen.service
+        sudo systemctl restart devenv-backlight-with-screen.service
+        note "backlight: off while the screen is off"
+    fi
+    systemctl is-enabled -q devenv-backlight-with-screen.service ||
+        sudo systemctl enable --now devenv-backlight-with-screen.service
+elif [ -f "$bl_unit" ]; then
+    sudo systemctl disable --now devenv-backlight-with-screen.service || true
+    sudo rm -f "$bl_unit" "$bl_script"
+    sudo systemctl daemon-reload
+fi
+
 # Touchscreen off (TOUCHSCREEN=off in the profile): X ignores it, from the
 # login screen on. Two matches: any device udev marks as a touchscreen, and
 # the XPS's panel by name (LXST2024), in case it isn't marked as one.

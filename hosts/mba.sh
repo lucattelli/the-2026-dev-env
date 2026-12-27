@@ -18,6 +18,9 @@ ALWAYS_ON=yes
 # screen (backlight included) turns off after SCREEN_OFF.
 SCREENSAVER=10
 SCREEN_OFF=30
+# Turning the screen off leaves its backlight lit (only acpi_video0 here):
+# switch the backlight off with it.
+BACKLIGHT_WITH_SCREEN=yes
 # Hermes Agent (Nous Research) as an always-on assistant over Telegram, in
 # its own user. Needs ALWAYS_ON.
 HERMES=yes

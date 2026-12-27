@@ -161,6 +161,7 @@ fi
 if [ -z "${PRINTER_MATCH:-}" ] && [ -n "${LAN_PRINTER_URI:-}" ]; then
     manual "printer $LAN_PRINTER_NAME (at home: devenv-setup adds it)" 'lpstat -p "$LAN_PRINTER_QUEUE"'
 fi
+[ "${BACKLIGHT_WITH_SCREEN:-no}" = yes ] && check "backlight off while the screen is off (service)" 'systemctl is-active -q devenv-backlight-with-screen.service'
 if [ -n "${SCREEN_OFF:-}" ]; then
     check "login screen: screen off after $SCREEN_OFF min idle" 'grep -q "\"OffTime\" *\"$SCREEN_OFF\"" /etc/X11/xorg.conf.d/10-devenv-screen-off.conf'
     check "XScreenSaver: screen off after $SCREEN_OFF min idle" 'grep -qE "^dpmsEnabled:[[:space:]]+True" ~/.xscreensaver && grep -qE "^dpmsOff:[[:space:]]+$(printf "%d:%02d:00" $((SCREEN_OFF / 60)) $((SCREEN_OFF % 60)))\$" ~/.xscreensaver'
