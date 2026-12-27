@@ -1058,8 +1058,19 @@ elif [ "$LOCAL_AI" = yes ] && [ "$GPU" != none ]; then
         sudo docker run -d --gpus all --name ollama --restart unless-stopped \
             -v ollama:/root/.ollama -p 11434:11434 ollama/ollama
     fi
+    # The image's health check asks port 8080; this server listens on 8012
+    # (llama.vim's default), so it always read "unhealthy". Checked on 8012
+    # instead; a container made before this is made again (the model stays
+    # in llama-cache).
+    if sudo docker container inspect llama-fim >/dev/null 2>&1 &&
+        ! sudo docker container inspect -f '{{json .Config.Healthcheck}}' llama-fim | grep -q 8012; then
+        sudo docker rm -f llama-fim >/dev/null
+        note "llama-fim: created again (health check on port 8012)"
+    fi
     if ! sudo docker container inspect llama-fim >/dev/null 2>&1; then
         sudo docker run -d --gpus all --name llama-fim --restart unless-stopped \
+            --health-cmd 'curl -fs http://localhost:8012/health || exit 1' \
+            --health-interval 30s --health-start-period 2m \
             -p 127.0.0.1:8012:8012 -v llama-cache:/root/.cache \
             ghcr.io/ggml-org/llama.cpp:server-cuda \
             --fim-qwen-1.5b-default --host 0.0.0.0

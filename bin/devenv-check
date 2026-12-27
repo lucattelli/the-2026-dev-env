@@ -208,7 +208,7 @@ manual "nvim plugins installed" '[ -n "$(find ~/.local/share/nvim/site/pack -min
 if [ "$LOCAL_AI" = yes ] && [ "$GPU" != none ]; then
     section "Local AI"
     check "ollama container" 'docker inspect ollama'
-    check "llama-fim container" 'docker inspect llama-fim'
+    check "llama-fim container, answering (health)" '[ "$(docker inspect -f "{{.State.Health.Status}}" llama-fim)" != unhealthy ]'
 fi
 
 echo
