@@ -100,6 +100,7 @@ if [ "$GPU" != none ]; then
     section "NVIDIA"
     check "driver working (nvidia-smi)" 'nvidia-smi'
     check "power settings (nvidia-power.conf)" '[ -f /etc/modprobe.d/nvidia-power.conf ]'
+    check "nouveau not loaded" '! grep -q "^nouveau " /proc/modules'
     [ "$GPU" = nvidia-repo ] && check "NVIDIA GLX module for X (libglxserver_nvidia.so)" '[ -e /usr/lib/xorg/modules/extensions/libglxserver_nvidia.so ]'
     [ "$HYBRID_GPU" = yes ] && check "prime-run" 'command -v prime-run'
 fi

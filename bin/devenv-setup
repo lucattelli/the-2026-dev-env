@@ -256,6 +256,17 @@ EOT
     else
         apt_install nvidia-driver firmware-misc-nonfree
     fi
+    # Keep nouveau off the card. Debian's driver ships this blacklist, NVIDIA's
+    # repo packages don't: on the Legion, moving to the repo driver removed
+    # it, nouveau took the GPU at boot and the NVIDIA module found it taken
+    # ("GPU ... is already bound to nouveau"). nouveau is in the initramfs,
+    # hence update-initramfs.
+    if write_root /etc/modprobe.d/devenv-blacklist-nouveau.conf << 'EOT'
+# Written by devenv-setup (GPU=nvidia-*): the NVIDIA driver drives the card.
+blacklist nouveau
+options nouveau modeset=0
+EOT
+    then sudo update-initramfs -u; note "nouveau blacklisted (from the next boot)"; fi
     # Keep video memory across suspend and hibernation. /tmp is RAM on
     # Debian 13, so the driver saves it to /var/tmp instead.
     if write_root /etc/modprobe.d/nvidia-power.conf << 'EOT'
