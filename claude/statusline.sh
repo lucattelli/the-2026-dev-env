@@ -26,17 +26,23 @@ segments=()
 # The plan isn't in the status line JSON; it's in Claude Code's login
 # (subscriptionType and rateLimitTier, never the tokens): the credentials
 # file on Linux, the Keychain on macOS. Cached for 6 hours, so the Keychain
-# isn't asked on every refresh.
+# isn't asked on every refresh; on Linux a new login (a newer credentials
+# file) also refreshes it.
+# The login still uses the old plan names: "max" with the 20x tier is what
+# is now called Ultra, "max" with 5x is now just Max (renamed 30 Oct 2026).
 plan_cache="${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline/plan"
-if [ -z "$(find "$plan_cache" -mmin -360 2>/dev/null)" ]; then
-  creds=$(cat "$HOME/.claude/.credentials.json" 2>/dev/null ||
+creds_file="$HOME/.claude/.credentials.json"
+if [ -z "$(find "$plan_cache" -mmin -360 2>/dev/null)" ] ||
+  { [ -f "$creds_file" ] && [ "$creds_file" -nt "$plan_cache" ]; }; then
+  creds=$(cat "$creds_file" 2>/dev/null ||
     security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null)
   plan=$(printf '%s' "$creds" | jq -r '
     .claudeAiOauth // empty |
     (.subscriptionType // "") as $t | (.rateLimitTier // "") as $r |
     if $t == "" then empty
-    else ($t | .[0:1] | ascii_upcase) + ($t | .[1:]) +
-      (if ($r | test("20x")) then " 20x" elif ($r | test("5x")) then " 5x" else "" end)
+    elif $t == "max" and ($r | test("20x")) then "Ultra"
+    elif $t == "max" then "Max"
+    else ($t | .[0:1] | ascii_upcase) + ($t | .[1:])
     end' 2>/dev/null)
   mkdir -p "$(dirname "$plan_cache")"
   printf '%s' "$plan" > "$plan_cache"
