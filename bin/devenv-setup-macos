@@ -312,7 +312,7 @@ EOT
         launchctl bootstrap "gui/$(id -u)" "$plist"
     if curl -fs http://127.0.0.1:11434/api/tags >/dev/null; then
         [ -n "$(ollama list 2>/dev/null | tail -n +2)" ] ||
-            later "Pull a chat model: ollama pull qwen2.5-coder:7b; then: llm models default qwen2.5-coder:7b"
+            later "Pull a chat model: ollama pull qwen2.5-coder:7b; then: llm models default ollama/qwen2.5-coder:7b"
     else
         later "Open Ollama (in Applications) once; it then starts at every login. Then run devenv-setup again."
     fi

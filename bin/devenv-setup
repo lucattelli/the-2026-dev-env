@@ -997,7 +997,7 @@ elif [ "$LOCAL_AI" = yes ] && [ "$GPU" != none ]; then
             --fim-qwen-1.5b-default --host 0.0.0.0
     fi
     if [ -z "$(sudo docker exec ollama ollama list 2>/dev/null | tail -n +2)" ]; then
-        later "Pull a chat model: docker exec -it ollama ollama pull qwen2.5-coder:7b; then: llm models default qwen2.5-coder:7b"
+        later "Pull a chat model: docker exec -it ollama ollama pull qwen2.5-coder:7b; then: llm models default ollama/qwen2.5-coder:7b"
     fi
 fi
 
