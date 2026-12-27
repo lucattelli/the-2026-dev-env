@@ -228,6 +228,28 @@ if [ "$GPU" != none ]; then
             note "removed Debian's NVIDIA kernel module (moving to NVIDIA's repo)"
         fi
         apt_install nvidia-open
+        # The X server loads NVIDIA's GLX as libglxserver_nvidia.so, but
+        # these packages ship only the versioned file (…so.620.70.10); on
+        # Debian's driver the unversioned link came from its alternatives.
+        # Without it X falls back to software GLX and OpenGL programs (the
+        # desktop, Alacritty) show black or crash. An apt hook keeps the link
+        # on the installed version after every driver update.
+        write_root /usr/local/sbin/devenv-nvidia-glx-link << 'EOT' || true
+#!/bin/sh
+# Written by devenv-setup (GPU=nvidia-repo): point libglxserver_nvidia.so at
+# the installed NVIDIA GLX module. Run by apt after every install (hook in
+# /etc/apt/apt.conf.d/99devenv-nvidia-glx).
+d=/usr/lib/xorg/modules/extensions
+v="$(ls "$d"/libglxserver_nvidia.so.* 2>/dev/null | sort -V | tail -1)"
+[ -n "$v" ] || exit 0
+[ "$(readlink "$d/libglxserver_nvidia.so")" = "${v##*/}" ] || ln -sf "${v##*/}" "$d/libglxserver_nvidia.so"
+EOT
+        sudo chmod 755 /usr/local/sbin/devenv-nvidia-glx-link
+        write_root /etc/apt/apt.conf.d/99devenv-nvidia-glx << 'EOT' || true
+// Written by devenv-setup: keep NVIDIA's GLX module link on the installed version.
+DPkg::Post-Invoke { "/usr/local/sbin/devenv-nvidia-glx-link || true"; };
+EOT
+        sudo /usr/local/sbin/devenv-nvidia-glx-link
     elif [ "$KERNEL" = backports ]; then
         sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -t trixie-backports \
             nvidia-driver nvidia-kernel-dkms firmware-nvidia-graphics
