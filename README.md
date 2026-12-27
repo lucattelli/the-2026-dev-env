@@ -295,7 +295,10 @@ NVIDIA GPU with `prime-run <command>`.
 `~/.config/lxqt` stays each machine's own: LXQt writes its panel, shortcut
 and power settings there. The repo sets what should be the same everywhere
 from outside: the shortcuts through `devenv-shortcuts`, the look through
-`devenv-setup` (see Desktop look). An earlier plan to version the whole
+`devenv-setup` (see Desktop look), and the panel's quick launch buttons:
+file manager, Alacritty, Firefox, FeatherPad, in that order
+(`desktop/quicklaunch.py` sets only that plugin's buttons in `panel.conf`
+and restarts the panel; a button added by hand goes away on the next run). An earlier plan to version the whole
 directory here as `lxqt/` was dropped; the setup now repairs a machine
 where `~/.config/lxqt` still links into the repo, restoring the newest
 `~/.config/lxqt.bak-*`.
