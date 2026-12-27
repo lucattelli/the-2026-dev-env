@@ -984,13 +984,14 @@ To ask the local model from the shell, install `llm` with the ollama plugin
 
 ```sh
 uv tool install llm --with llm-ollama
-llm models default qwen2.5-coder:7b
+llm models default ollama/qwen2.5-coder:7b
 llm "how do I list open ports on linux?"
 cat error.log | llm "explain this error"
 ```
 
 The plugin asks ollama for its models at runtime, so ollama must be running;
-otherwise `llm` reports an unknown model.
+otherwise `llm` reports an unknown model. Since llm-ollama 0.20 the models
+are named with an `ollama/` prefix (`llm models list` shows them).
 
 ### Local code completion (llama.vim)
 
