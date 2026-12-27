@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Set the LXQt panel's quick launch buttons, keeping the rest of panel.conf.
 
-Usage: quicklaunch.py [--check] PANEL_CONF DEFAULT_CONF DESKTOP_FILE...
+Usage: quicklaunch.py [--check] PANEL_CONF DEFAULT_CONF[:DEFAULT_CONF...] DESKTOP_FILE...
 
 LXQt (2.x) keeps in the user's panel.conf only what differs from the system
-default (DEFAULT_CONF): the panel's plugin list and the default buttons may
-be only in the default. So both are read: the quick launch plugin is the
+defaults: the panel's plugin list and the default buttons may be only there.
+DEFAULT_CONF lists them in order of priority, colon-separated (Debian:
+/etc/xdg/lxqt/panel.conf before /usr/share/lxqt/panel.conf). So both are read: the quick launch plugin is the
 first entry of panel1's plugin list whose type is quicklaunch, and its
 buttons become exactly the given .desktop files, in that order, written to
 PANEL_CONF (the section is created there if needed).
@@ -36,7 +37,7 @@ def parse(lines):
 
 
 def get(sections, fallback, section, key):
-    for s in (sections, fallback):
+    for s in (sections, *fallback):
         if section in s and key in s[section][2]:
             return s[section][2][key]
     return None
@@ -44,7 +45,7 @@ def get(sections, fallback, section, key):
 
 def buttons(sections, fallback, section):
     """The section's buttons, from the user file if it has any, else the default."""
-    for s in (sections, fallback):
+    for s in (sections, *fallback):
         if section in s:
             keys = s[section][2]
             if "apps\\size" in keys:
@@ -57,10 +58,10 @@ args = sys.argv[1:]
 check = args[:1] == ["--check"]
 if check:
     args = args[1:]
-path, default, apps = Path(args[0]).expanduser(), Path(args[1]), args[2:]
+path, apps = Path(args[0]).expanduser(), args[2:]
 lines = path.read_text().splitlines() if path.exists() else []
-dlines = default.read_text().splitlines() if default.exists() else []
-user, base = parse(lines), parse(dlines)
+user = parse(lines)
+base = [parse(Path(d).read_text().splitlines()) for d in args[1].split(":") if d and Path(d).is_file()]
 
 plugins = get(user, base, "panel1", "plugins") or ""
 plugins = [p.strip().strip('"') for p in plugins.split(",") if p.strip()]
