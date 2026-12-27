@@ -8,3 +8,11 @@ DOCKER_ON_DEMAND=no    # yes: Docker starts on first use instead of at boot
 ZRAM=no                # yes: compressed swap in RAM, for low-memory machines
 EXTRA_PACKAGES=""
 KERNEL_PARAMS=""        # extra kernel command line options, kept in GRUB
+# Brazilian ABNT2 keyboard (ç key, AltGr).
+KEYBOARD_MODEL=abnt2
+KEYBOARD_LAYOUT=br
+KEYBOARD_VARIANT=""
+# Two SSDs: the system on the larger one, Timeshift snapshots on the other,
+# formatted ext4 with this label (a second disk survives the system disk
+# dying).
+TIMESHIFT_LABEL=snapshots
