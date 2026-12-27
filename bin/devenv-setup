@@ -387,7 +387,7 @@ if [ "$DOCKER_ON_DEMAND" = yes ] && systemctl is-enabled --quiet docker.service 
     note "Docker starts on demand"
 fi
 
-if [ "$GPU" != none ] && [ "$LOCAL_AI" = yes ]; then
+if [ "$GPU" != none ] && [ "${GPU_CONTAINERS:-$LOCAL_AI}" = yes ]; then
     step "NVIDIA Container Toolkit (GPU in containers)"
     if [ ! -f /etc/apt/sources.list.d/nvidia-container-toolkit.sources ]; then
         sudo curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
@@ -402,6 +402,25 @@ EOT
     fi
     apt_install nvidia-container-toolkit
     sudo nvidia-ctk runtime configure --runtime=docker
+    # Containers get the driver's libraries from the toolkit's CDI list
+    # (/var/run/cdi/nvidia.yaml). It's only refreshed on package installs,
+    # so after a driver change it can still name the old driver's files and
+    # every GPU container fails to start ("failed to fulfil mount request").
+    # Refresh it when it names a file that no longer exists.
+    cdi=/var/run/cdi/nvidia.yaml
+    cdi_stale=no
+    if [ -f "$cdi" ]; then
+        # (No early exit inside a pipeline: with pipefail it would read as false.)
+        for f in $(grep -oE 'hostPath: /[^ ]+' "$cdi" | cut -d' ' -f2 | sort -u); do
+            [ -e "$f" ] || cdi_stale=yes
+        done
+    fi
+    # Not before the driver works: the list is made by asking it.
+    if [ "$cdi_stale" = yes ] && nvidia-smi >/dev/null 2>&1; then
+        sudo systemctl restart nvidia-cdi-refresh.service 2>/dev/null ||
+            sudo nvidia-ctk cdi generate --output="$cdi"
+        note "NVIDIA CDI list refreshed (it named the old driver's files)"
+    fi
     sudo systemctl restart docker
 fi
 
@@ -1026,24 +1045,6 @@ fi
 if [ "$LOCAL_AI" = yes ] && [ "$GPU" != none ] && ! nvidia-smi >/dev/null 2>&1; then
     later "After rebooting into the NVIDIA driver, run devenv-setup again to create the ollama and llama-fim containers."
 elif [ "$LOCAL_AI" = yes ] && [ "$GPU" != none ]; then
-    # Containers get the driver's libraries from the toolkit's CDI list
-    # (/var/run/cdi/nvidia.yaml). It's only refreshed on package installs,
-    # so after a driver change it can still name the old driver's files and
-    # every GPU container fails to start ("failed to fulfil mount request").
-    # Refresh it when it names a file that no longer exists.
-    cdi=/var/run/cdi/nvidia.yaml
-    cdi_stale=no
-    if [ -f "$cdi" ]; then
-        # (No early exit inside a pipeline: with pipefail it would read as false.)
-        for f in $(grep -oE 'hostPath: /[^ ]+' "$cdi" | cut -d' ' -f2 | sort -u); do
-            [ -e "$f" ] || cdi_stale=yes
-        done
-    fi
-    if [ "$cdi_stale" = yes ]; then
-        sudo systemctl restart nvidia-cdi-refresh.service 2>/dev/null ||
-            sudo nvidia-ctk cdi generate --output="$cdi"
-        note "NVIDIA CDI list refreshed (it named the old driver's files)"
-    fi
     # A container that exists but can't start any more (e.g. created before
     # a driver change) is removed and created again; models live in volumes.
     for c in ollama llama-fim; do

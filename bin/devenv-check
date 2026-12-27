@@ -112,7 +112,7 @@ if [ "$DOCKER_ON_DEMAND" = yes ]; then
     check "docker.service not started at boot" '! systemctl is-enabled docker.service'
 fi
 check "docker daemon answers" 'docker info'
-if [ "$GPU" != none ] && [ "$LOCAL_AI" = yes ]; then
+if [ "$GPU" != none ] && [ "${GPU_CONTAINERS:-$LOCAL_AI}" = yes ]; then
     check "NVIDIA Container Toolkit" 'command -v nvidia-ctk'
 fi
 
