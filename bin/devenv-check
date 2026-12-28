@@ -73,7 +73,11 @@ check "keyboard $kb_layout ${kb_variant:-(default)} ($kb_model)" 'grep -qx "XKBM
 if [ -n "${DISPLAY:-}" ]; then
     check "keyboard active in X" 'setxkbmap -query | grep -q "^layout: *$kb_layout\$" && { [ -z "$kb_variant" ] || setxkbmap -query | grep -q "^variant: *$kb_variant\$"; }'
 fi
-check "Bluetooth not blocked" '! rfkill list bluetooth | grep -q "Soft blocked: yes"'
+if [ "${BLUETOOTH:-on}" = off ]; then
+    check "Bluetooth off (blocked, bluetoothd not running)" '! systemctl is-active -q bluetooth.service && ! rfkill list bluetooth | grep -q "Soft blocked: no"'
+else
+    check "Bluetooth not blocked" '! rfkill list bluetooth | grep -q "Soft blocked: yes"'
+fi
 check "Vial udev rule" '[ -f /etc/udev/rules.d/99-vial.rules ]'
 check "sound card detected" '[ -r /proc/asound/cards ] && ! grep -q "no soundcards" /proc/asound/cards'
 [ -n "$SOF_BIN_VERSION" ] && check "sound firmware sof-bin $SOF_BIN_VERSION" '[ "$(cat /lib/firmware/updates/intel/.sof-bin-version 2>/dev/null)" = "$SOF_BIN_VERSION" ]'

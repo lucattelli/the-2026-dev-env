@@ -23,6 +23,7 @@ SCREENSAVER=10
 SCREEN_OFF=10
 WIFI_SSID="Burgundy-Vivo"
 FIREWALL=lan
+BLUETOOTH=off
 EXTRA_PACKAGES="ffmpeg restic nvidia-modprobe"
 KERNEL_PARAMS=""        # extra kernel command line options, kept in GRUB
 # Brazilian ABNT2 keyboard (ç key, AltGr).
