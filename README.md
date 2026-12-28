@@ -354,7 +354,7 @@ sudo apt install fwupd unattended-upgrades
 
 ```sh
 sudo apt install build-essential git curl wget pkg-config libssl-dev \
-  ripgrep fd-find fzf bat tmux jq htop xclip unzip \
+  ripgrep fd-find fzf bat tmux jq btop xclip unzip \
   zsh zsh-autosuggestions zsh-syntax-highlighting
 ```
 
