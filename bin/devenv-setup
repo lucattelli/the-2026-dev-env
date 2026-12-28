@@ -309,6 +309,14 @@ blacklist nouveau
 options nouveau modeset=0
 EOT
     then sudo update-initramfs -u; note "nouveau blacklisted (from the next boot)"; fi
+    # NVIDIA_PERSISTENCE=yes: the driver stays initialised with nothing using
+    # the GPU, so a GPU container doesn't wait for it to wake up. (When the
+    # NVIDIA GPU drives the desktop, X keeps it initialised anyway.)
+    if [ "${NVIDIA_PERSISTENCE:-no}" = yes ]; then
+        apt_install nvidia-persistenced
+        systemctl is-enabled -q nvidia-persistenced 2>/dev/null && systemctl is-active -q nvidia-persistenced ||
+            { sudo systemctl enable --now nvidia-persistenced; note "nvidia-persistenced on"; }
+    fi
     # Keep video memory across suspend and hibernation. /tmp is RAM on
     # Debian 13, so the driver saves it to /var/tmp instead.
     if write_root /etc/modprobe.d/nvidia-power.conf << 'EOT'
@@ -421,6 +429,23 @@ fi
 apt_install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 if ! id -nG | grep -qw docker; then
     sudo usermod -aG docker "$USER"
+fi
+# Daemon settings, merged into /etc/docker/daemon.json (NVIDIA's toolkit
+# keeps its runtime there too): each container's log is capped at three
+# 10 MB files instead of growing forever (new containers; existing ones
+# keep theirs until recreated), and live-restore keeps containers running
+# while dockerd itself restarts, e.g. on a package upgrade.
+dj=/etc/docker/daemon.json
+dj_new="$( (sudo cat "$dj" 2>/dev/null || true) | jq -S -s '(.[0] // {}) + {
+    "log-driver": "json-file",
+    "log-opts": ((.[0]."log-opts" // {}) + {"max-size": "10m", "max-file": "3"}),
+    "live-restore": true
+}')"
+if [ "$dj_new" != "$(sudo jq -S . "$dj" 2>/dev/null)" ]; then
+    sudo install -d /etc/docker
+    printf '%s\n' "$dj_new" | sudo tee "$dj" >/dev/null
+    systemctl is-active -q docker.service && sudo systemctl restart docker
+    note "Docker: logs capped (3 x 10 MB per container), live-restore on"
 fi
 if [ "$DOCKER_ON_DEMAND" = yes ] && systemctl is-enabled --quiet docker.service 2>/dev/null; then
     # The socket stays enabled, so the daemon starts on the first docker command.

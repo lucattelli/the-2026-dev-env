@@ -104,6 +104,7 @@ if [ "$GPU" != none ]; then
     section "NVIDIA"
     check "driver working (nvidia-smi)" 'nvidia-smi'
     check "power settings (nvidia-power.conf)" '[ -f /etc/modprobe.d/nvidia-power.conf ]'
+    [ "${NVIDIA_PERSISTENCE:-no}" = yes ] && check "nvidia-persistenced running" 'systemctl is-active -q nvidia-persistenced'
     check "nouveau not loaded" '! grep -q "^nouveau " /proc/modules'
     [ "$GPU" = nvidia-repo ] && check "NVIDIA GLX module for X (libglxserver_nvidia.so)" '[ -e /usr/lib/xorg/modules/extensions/libglxserver_nvidia.so ]'
     [ "$HYBRID_GPU" = yes ] && check "prime-run" 'command -v prime-run'
@@ -116,6 +117,7 @@ if [ "$DOCKER_ON_DEMAND" = yes ]; then
     check "docker.service not started at boot" '! systemctl is-enabled docker.service'
 fi
 check "docker daemon answers" 'docker info'
+check "Docker logs capped, live-restore on (daemon.json)" 'jq -e ".\"live-restore\" == true and .\"log-opts\".\"max-size\" == \"10m\"" /etc/docker/daemon.json >/dev/null'
 if [ "${BATTERY_CONSERVATION:-no}" = yes ]; then
     check "battery conservation mode (charges to ~60%)" 'grep -qx 1 /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode'
 fi

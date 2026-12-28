@@ -246,6 +246,9 @@ Set by `devenv-setup` on every machine:
   `/etc/tmpfiles.d/devenv-battery-conservation.conf`).
 - `BLUETOOTH=off` (Legion) blocks the Bluetooth radio (the block survives
   reboots) and stops bluetoothd. Every other machine unblocks it.
+- `NVIDIA_PERSISTENCE=yes` (Legion) runs nvidia-persistenced, so the driver
+  stays initialised and a GPU container doesn't wait for the card to wake
+  up. The card still idles at its lowest power state.
 - `FIREWALL=lan` (Legion) turns ufw on: nothing comes in but SSH and mDNS
   from the home network (`LAN_SUBNET` in `lan.sh`). Apps reach the outside
   through Cloudflare Tunnel, which connects outwards. Docker's published
