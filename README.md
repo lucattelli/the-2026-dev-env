@@ -244,6 +244,8 @@ Set by `devenv-setup` on every machine:
   which stops charging at about 60%, for a laptop that stays on AC power
   (`ideapad_laptop`'s `conservation_mode`, set again at every boot by
   `/etc/tmpfiles.d/devenv-battery-conservation.conf`).
+- `BLUETOOTH=off` (Legion) blocks the Bluetooth radio (the block survives
+  reboots) and stops bluetoothd. Every other machine unblocks it.
 - `FIREWALL=lan` (Legion) turns ufw on: nothing comes in but SSH and mDNS
   from the home network (`LAN_SUBNET` in `lan.sh`). Apps reach the outside
   through Cloudflare Tunnel, which connects outwards. Docker's published
