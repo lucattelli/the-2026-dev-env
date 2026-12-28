@@ -215,6 +215,42 @@ EOT
     loginctl show-user "$USER" -p Linger | grep -q =yes || sudo loginctl enable-linger "$USER"
 fi
 
+if [ "${BATTERY_CONSERVATION:-no}" = yes ]; then
+    step "Battery: Lenovo conservation mode"
+    # A laptop on AC power all the time wears its battery out at 100%.
+    # Lenovo's firmware can stop charging at about 60% (ideapad_laptop's
+    # conservation_mode); tmpfiles sets it again at every boot.
+    cons="$(ls /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode 2>/dev/null | head -1 || true)"
+    if [ -z "$cons" ]; then
+        later "Battery conservation mode not found (ideapad_laptop: /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode)."
+    else
+        write_root /etc/tmpfiles.d/devenv-battery-conservation.conf << 'EOT' || true
+# Written by devenv-setup (BATTERY_CONSERVATION=yes): stop charging at ~60%.
+w /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode - - - - 1
+EOT
+        if [ "$(cat "$cons")" != 1 ]; then
+            echo 1 | sudo tee "$cons" >/dev/null
+            note "battery: conservation mode on (charges to about 60%)"
+        fi
+    fi
+fi
+
+if [ "${FIREWALL:-none}" = lan ]; then
+    step "Firewall: incoming SSH and mDNS from the home network only"
+    # Nothing else is reachable from outside: apps go out through Cloudflare
+    # Tunnel, which connects outwards. Ports published by Docker (-p) are
+    # handled by Docker's own rules, not ufw: publish to 127.0.0.1 only.
+    apt_install ufw
+    sudo ufw default deny incoming >/dev/null
+    sudo ufw default allow outgoing >/dev/null
+    sudo ufw allow from "$LAN_SUBNET" to any port 22 proto tcp >/dev/null
+    sudo ufw allow from "$LAN_SUBNET" to any port 5353 proto udp >/dev/null
+    if ! sudo ufw status | grep -q '^Status: active'; then
+        sudo ufw --force enable >/dev/null
+        note "ufw on: SSH and mDNS from $LAN_SUBNET, nothing else in"
+    fi
+fi
+
 if [ "$GPU" != none ]; then
     step "NVIDIA driver ($GPU)"
     if [ "$GPU" = nvidia-repo ]; then
@@ -1093,7 +1129,9 @@ fi
 
 step "System snapshots (Timeshift)"
 # The whole config is managed here, like the dotfiles: rsync, daily (keep 5)
-# and weekly (keep 2), /home and /root excluded. Snapshots go to the system
+# and weekly (keep 2), /home, /root and Docker's data excluded (images and
+# volumes: large, always changing, and not system settings; app data has
+# its own backup). Snapshots go to the system
 # partition, or to the partition labelled $TIMESHIFT_LABEL when the profile
 # sets one (a second disk survives the system disk dying).
 # Changes made in the GUI to these settings are reset on the next run.
@@ -1120,10 +1158,10 @@ new_ts="$(sudo jq -S --arg uuid "$ts_uuid" '
     .schedule_monthly = "false" | .schedule_weekly = "true" | .schedule_daily = "true" |
     .schedule_hourly = "false" | .schedule_boot = "false" |
     .count_weekly = "2" | .count_daily = "5" |
-    .exclude = ["/home/**", "/root/**"]' "$src")"
+    .exclude = ["/home/**", "/root/**", "/var/lib/docker/**", "/var/lib/containerd/**"]' "$src")"
 if [ "$new_ts" != "$(sudo jq -S . "$ts" 2>/dev/null)" ]; then
     printf '%s\n' "$new_ts" | sudo tee "$ts" >/dev/null
-    note "configured: rsync on $ts_uuid, daily 5, weekly 2, /home excluded"
+    note "configured: rsync on $ts_uuid, daily 5, weekly 2, /home and Docker excluded"
 fi
 # Snapshots live in timeshift/snapshots at the root of the target partition.
 # Checked on disk: parsing 'timeshift --list' missed it on the MBA.

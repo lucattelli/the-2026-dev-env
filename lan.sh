@@ -7,6 +7,7 @@
 # IP: its Bonjour announcements don't reach the network over its Broadcom
 # Wi-Fi, so it doesn't show up on its own. The router reserves 192.168.15.8
 # for the mba (DHCP reservation by MAC address).
+LAN_SUBNET=192.168.15.0/24     # the router's network, for FIREWALL=lan
 LAN_PRINTER_QUEUE=HP_Laser_107w
 LAN_PRINTER_NAME="HP Laser 107w (mba)"
 LAN_PRINTER_URI="ipp://192.168.15.8:631/printers/HP_Laser_107w"
