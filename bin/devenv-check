@@ -133,7 +133,7 @@ else
 fi
 
 section "Tools"
-for c in git rg fdfind fzf batcat tmux jq xclip mise uv rustup cargo rust-analyzer \
+for c in git rg fdfind fzf batcat tmux jq btop xclip mise uv rustup cargo rust-analyzer \
          nvim starship zoxide gh delta lazygit lazydocker dust glow go node tldr \
          hyperfine bw codex claude opencode devenv-update devenv-keys; do
     check "$c" 'command -v "$c"'

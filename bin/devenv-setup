@@ -103,13 +103,19 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y
 
 step "Base packages"
 apt_install build-essential git curl wget pkg-config libssl-dev ca-certificates \
-    ripgrep fd-find fzf bat tmux jq htop xclip unzip \
+    ripgrep fd-find fzf bat tmux jq btop xclip unzip \
     zsh zsh-autosuggestions zsh-syntax-highlighting \
     fwupd unattended-upgrades timeshift flatpak rfkill blueman power-profiles-daemon xinput \
     alacritty fonts-jetbrains-mono fonts-inter fonts-noto-color-emoji libfuse2t64 android-udev-rules \
     libreoffice libreoffice-l10n-pt-br hunspell-pt-br \
     thunderbird thunderbird-l10n-pt-br firefox-esr firefox-esr-l10n-pt-br chromium chromium-l10n
 [ "$ZRAM" = yes ] && apt_install zram-tools
+# btop replaces htop: same process view, plus GPU usage (NVIDIA through the
+# driver's NVML, Intel and AMD too).
+if dpkg -s htop >/dev/null 2>&1; then
+    sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y htop
+    note "htop removed (btop replaces it)"
+fi
 
 step "Kernel and firmware ($KERNEL)"
 if [ "$KERNEL" = backports ]; then

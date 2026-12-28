@@ -88,12 +88,14 @@ eval "$(/opt/homebrew/bin/brew shellenv bash)"
 # The same CLI tools as the Debian base packages, plus the GNU versions of
 # coreutils, sed, grep and find (the zsh config puts them first on PATH, so
 # commands behave as on Linux).
-formulae="git jq ripgrep fd fzf bat tmux htop wget coreutils gnu-sed grep findutils
+formulae="git jq ripgrep fd fzf bat tmux btop wget coreutils gnu-sed grep findutils
     zsh-autosuggestions zsh-syntax-highlighting"
 [ "$LOCAL_AI" = yes ] && formulae="$formulae llama.cpp"
 missing=""
 for f in $formulae; do brew list --formula "$f" >/dev/null 2>&1 || missing="$missing $f"; done
 [ -z "$missing" ] || brew install $missing
+# btop replaces htop (it also shows the GPU).
+brew list --formula htop >/dev/null 2>&1 && brew uninstall htop && note "htop removed (btop replaces it)"
 
 step "Apps"
 # cask:App. An app that's already in /Applications (installed by hand) is
