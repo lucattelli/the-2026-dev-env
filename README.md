@@ -240,6 +240,14 @@ Set by `devenv-setup` on every machine:
   `alacritty.toml` imports.
 - A profile can override the keyboard with `KEYBOARD_MODEL`,
   `KEYBOARD_LAYOUT` and `KEYBOARD_VARIANT` (empty = the layout's default).
+- `BATTERY_CONSERVATION=yes` (Legion) turns on Lenovo's conservation mode,
+  which stops charging at about 60%, for a laptop that stays on AC power
+  (`ideapad_laptop`'s `conservation_mode`, set again at every boot by
+  `/etc/tmpfiles.d/devenv-battery-conservation.conf`).
+- `FIREWALL=lan` (Legion) turns ufw on: nothing comes in but SSH and mDNS
+  from the home network (`LAN_SUBNET` in `lan.sh`). Apps reach the outside
+  through Cloudflare Tunnel, which connects outwards. Docker's published
+  ports (`-p`) bypass ufw, so publish them to `127.0.0.1` only.
 - `SCREEN_OFF=<minutes>` (mba: 30) turns the screen off (DPMS: panel and
   backlight) after that long without input; `SCREENSAVER=<minutes>` (mba:
   10) starts XScreenSaver's animation before that (default: same as

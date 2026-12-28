@@ -112,6 +112,12 @@ if [ "$DOCKER_ON_DEMAND" = yes ]; then
     check "docker.service not started at boot" '! systemctl is-enabled docker.service'
 fi
 check "docker daemon answers" 'docker info'
+if [ "${BATTERY_CONSERVATION:-no}" = yes ]; then
+    check "battery conservation mode (charges to ~60%)" 'grep -qx 1 /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode'
+fi
+if [ "${FIREWALL:-none}" = lan ]; then
+    check "firewall on (ufw)" 'grep -qx "ENABLED=yes" /etc/ufw/ufw.conf'
+fi
 if [ "$GPU" != none ] && [ "${GPU_CONTAINERS:-$LOCAL_AI}" = yes ]; then
     check "NVIDIA Container Toolkit" 'command -v nvidia-ctk'
 fi

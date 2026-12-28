@@ -14,7 +14,16 @@ GPU_CONTAINERS=yes     # NVIDIA's container toolkit; without this line, as LOCAL
 DOCKER_ON_DEMAND=no    # yes: Docker starts on first use instead of at boot
 ZRAM=no                # yes: compressed swap in RAM, for low-memory machines
 ALWAYS_ON=yes          # keeps running with the lid closed, on AC power
-EXTRA_PACKAGES="ffmpeg restic nvidia-modprobe ufw"
+# A home server, on AC power all the time, lid open for air: the battery
+# stops charging at ~60%, the screen turns off after 10 minutes idle (and
+# the animation never shows), Wi-Fi as on the mba (cable later), and only
+# SSH and mDNS come in from the home network.
+BATTERY_CONSERVATION=yes
+SCREENSAVER=10
+SCREEN_OFF=10
+WIFI_SSID="Burgundy-Vivo"
+FIREWALL=lan
+EXTRA_PACKAGES="ffmpeg restic nvidia-modprobe"
 KERNEL_PARAMS=""        # extra kernel command line options, kept in GRUB
 # Brazilian ABNT2 keyboard (ç key, AltGr).
 KEYBOARD_MODEL=abnt2
