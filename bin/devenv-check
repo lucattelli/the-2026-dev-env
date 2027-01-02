@@ -88,7 +88,8 @@ done
 # The daemon saves its shortcuts to this file.
 ks=~/.config/lxqt/globalkeyshortcuts.conf
 check "brightness keys (LXQt shortcuts)" 'grep -qx "Exec=$repo/bin/devenv-brightness, up" $ks && grep -qx "Exec=$repo/bin/devenv-brightness, down" $ks'
-check "microphone mute key (LXQt shortcut)" 'grep -qx "Exec=pactl, set-source-mute, @DEFAULT_SOURCE@, toggle" $ks'
+# (Qt's settings file doubles a leading @: "@@DEFAULT_SOURCE@" on disk.)
+check "microphone mute key (LXQt shortcut)" 'grep -qxE "Exec=pactl, set-source-mute, @@?DEFAULT_SOURCE@, toggle" $ks'
 check "Windows key opens the main menu" 'awk "/^\\[/ { s = (\$0 ~ /^\\[Super_L\\./) } s && /^path=\\/panel\\/.*\\/show_hide\$/ { f = 1 } END { exit !f }" $ks'
 if ls /sys/class/backlight/*/brightness >/dev/null 2>&1; then
     check "user in video group" 'id -nG | grep -qw video'
