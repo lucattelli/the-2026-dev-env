@@ -193,8 +193,11 @@ Set by `devenv-setup` on every machine:
   and moves on a 3% grid, never below 1%, on any machine, showing the new
   level in a notification like the volume keys. A udev rule and
   the `video` group let it write without root (from the next login).
+- The microphone mute key (`XF86AudioMicMute`, F4 on the XPS) toggles the
+  default input's mute (`pactl set-source-mute @DEFAULT_SOURCE@ toggle`):
+  LXQt's volume widget handles only the speaker keys.
 - Super (Windows) key alone opens the LXQt main menu (instead of `Alt+F1`).
-- Both shortcuts are set by `devenv-shortcuts` through the LXQt shortcut
+- These shortcuts are set by `devenv-shortcuts` through the LXQt shortcut
   daemon's D-Bus API, which applies and saves them; editing
   `globalkeyshortcuts.conf` by hand doesn't reach panel actions. It needs
   the desktop session, so after a text-console setup run it from a desktop

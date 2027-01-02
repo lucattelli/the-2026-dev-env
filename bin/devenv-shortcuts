@@ -7,6 +7,9 @@
 #   - Windows (Super) key alone opens the main menu.
 #   - Brightness keys run devenv-brightness (3% steps, never below 1%);
 #     older brightness bindings are removed.
+#   - The microphone mute key (XF86AudioMicMute, F4 on the XPS) toggles the
+#     default input's mute: LXQt's volume widget only handles the speaker
+#     keys, so nothing answered it.
 #
 # Needs a running LXQt session. Safe to re-run: it changes only what differs.
 # Run by devenv-setup; exits 2 when there is no LXQt session to talk to.
@@ -26,7 +29,8 @@ ids="$(cut -d' ' -f3- <<< "$ids")"
 fields() { eval "set -- $1"; shift; printf "%s\n" "$@"; }
 
 menu_id="" menu_key=""
-declare -a bright_ids=()
+declare -a bright_ids=() micmute_ids=()
+micmute_have=""
 declare -A have=()
 for id in $ids; do
     mapfile -t a < <(fields "$("${B[@]}" getActionById t "$id")")
@@ -46,6 +50,16 @@ for id in $ids; do
         fi
         bright_ids+=("$id")
     fi
+    if [ "${a[1]:-}" = XF86AudioMicMute ]; then
+        if [ "${a[4]:-}" = command ]; then
+            mapfile -t c < <(fields "$("${B[@]}" getCommandActionInfoById t "$id")")
+            if [ "${c[4]:-}" = pactl ] && [[ " ${c[*]} " == *" set-source-mute "* ]]; then
+                micmute_have="$id"
+                continue
+            fi
+        fi
+        micmute_ids+=("$id")
+    fi
 done
 
 if [ -n "$menu_id" ] && [ "$menu_key" != Super_L ]; then
@@ -64,3 +78,12 @@ for pair in "XF86MonBrightnessUp up" "XF86MonBrightnessDown down"; do
     "${B[@]}" addCommandAction ssass "$key" "$repo/bin/devenv-brightness" 1 "$dir" "Brightness $dir" >/dev/null
     echo "$key: devenv-brightness $dir"
 done
+
+for id in "${micmute_ids[@]}"; do
+    "${B[@]}" removeAction t "$id" >/dev/null
+    echo "removed an older microphone mute binding (action $id)"
+done
+if [ -z "$micmute_have" ]; then
+    "${B[@]}" addCommandAction ssass XF86AudioMicMute pactl 3 set-source-mute @DEFAULT_SOURCE@ toggle "Microphone mute" >/dev/null
+    echo "XF86AudioMicMute: pactl set-source-mute @DEFAULT_SOURCE@ toggle"
+fi
